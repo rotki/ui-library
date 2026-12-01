@@ -53,8 +53,9 @@ e2e spec. `pnpm run new <directory> <ComponentName>` scaffolds the `.vue`, spec 
 To test an unreleased build in rotki, rotki.com or the premium components: run `pnpm run build:prod`, then
 `pnpm --filter @rotki/ui-library pack`, and give the tarball a unique name (pnpm reuses a same-named
 tarball). In the consumer, point `@rotki/ui-library` at the tarball under `overrides:` in its
-`pnpm-workspace.yaml` (pnpm no longer reads `pnpm.overrides` from `package.json`, and catalogs reject
-`file:`).
+`pnpm-workspace.yaml` (pnpm no longer reads `pnpm.overrides` from `package.json`), or change the package's
+`catalog:` entry to the tarball; both work. Restore the file and reinstall when you are done; never commit
+the tarball path.
 
 ## Icons
 
