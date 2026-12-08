@@ -19,6 +19,14 @@ minimumReleaseAgeExclude:
   - '@storybook/vue3@11.0.3'
   - '@storybook/vue3-vite@11.0.3'
   - eslint-plugin-storybook@11.0.3
+  # vue-tsc 3.4.1 (fixes `//` in a static template prop), published 2026-12-07; remove after 2026-12-14.
+  - vue-tsc@3.4.1
+  - vue-component-meta@3.4.1
+  - '@vue/language-core@3.4.1'
+  - '@volar/language-core@2.4.33'
+  - '@volar/language-service@2.4.33'
+  - '@volar/source-map@2.4.33'
+  - '@volar/typescript@2.4.33'
 
 trustPolicy: no-downgrade
 trustPolicyExclude:
@@ -103,7 +111,7 @@ catalog:
   vite: 8.3.8
   vitest: 5.1.1
   vue: 3.5.45
-  vue-component-meta: 3.3.11
+  vue-component-meta: 3.4.1
   vue-i18n: 11.4.22
   vue-router: 5.5.1
-  vue-tsc: 3.3.11
+  vue-tsc: 3.4.1

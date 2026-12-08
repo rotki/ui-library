@@ -78,12 +78,12 @@ outlive one pass goes in `renovate.json5` with a `description`.
 
 Re-check each condition before bumping, with the repository's own checks.
 
-| Package                         | Held at | Why                                                                             | Bump when                                      |
-| ------------------------------- | ------- | ------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `vue-tsc`, `vue-component-meta` | 3.3.11  | From 3.3.12, `//` in a static template prop (a URL) corrupts the generated code | `pnpm run typecheck` passes on the new version |
-| `typescript`                    | 6.0.x   | TypeScript 7 (the Go port) waits for 7.1 stable and for Vue tooling support     | 7.1 is `latest` on npm and vue-tsc runs on it  |
+| Package      | Held at | Why                                                                         | Bump when                                     |
+| ------------ | ------- | --------------------------------------------------------------------------- | --------------------------------------------- |
+| `typescript` | 6.0.x   | TypeScript 7 (the Go port) waits for 7.1 stable and for Vue tooling support | 7.1 is `latest` on npm and vue-tsc runs on it |
 
-The vue-tsc canary is `apps/example/src/views/AvatarView.vue` (a URL prop inside a `v-for`): on an
+vue-tsc 3.3.12 to 3.3.14 corrupted the generated code for `//` in a static template prop (a URL); 3.4.1
+fixes it. The canary is `apps/example/src/views/AvatarView.vue` (a URL prop inside a `v-for`): on an
 affected version the typecheck reports `Cannot find name 's'`.
 
 ## CI
