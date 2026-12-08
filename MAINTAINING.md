@@ -173,9 +173,9 @@ Each of these cost real time once, and no tool catches them.
 - Run the typecheck even when the tests pass: msw 3 renamed an option and silently ignored the old name.
 - Storybook 11 reads the sidebar order only from `storySorts` in `.storybook/main.ts`; a `storySort`
   parameter in `preview.ts` is ignored without a warning. Keep docgen on the server (the default): setting
-  `features.docgenServer: false` brings back builder docgen, which is removed in Storybook 12.
-  `storybook upgrade`/`automigrate` fetch `@storybook/cli` with `pnpm dlx`, which the release age gate also
-  blocks on a fresh release.
+  `features.docgenServer: false` brings back builder docgen, which is removed in Storybook 12 and drops the
+  MCP docs tools. `storybook upgrade`/`automigrate` fetch `@storybook/cli` with `pnpm dlx`, which the release
+  age gate also blocks on a fresh release.
 
 ### Tests
 

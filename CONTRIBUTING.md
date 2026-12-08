@@ -48,6 +48,49 @@ and composables split out of the component with their own specs. A new public co
 `packages/ui-library/src/components/index.ts` with its props type, and gets a page in the example app and an
 e2e spec. `pnpm run new <directory> <ComponentName>` scaffolds the `.vue`, spec and story files.
 
+## Storybook and its MCP server
+
+`pnpm run storybook` serves Storybook at <http://localhost:6006> (it no longer opens a browser on its own).
+Docs pages and controls come from Storybook's server-side docgen, which reads each component's props,
+events and slots with `vue-component-meta`.
+
+While the dev server runs, `@storybook/addon-mcp` serves an [MCP](https://modelcontextprotocol.io) endpoint
+at <http://localhost:6006/mcp> (HTTP transport). It gives a coding agent this Storybook's component docs, links
+to stories and the story test runner. Connect it once per clone; it works only while `pnpm run storybook` runs:
+
+```bash
+claude mcp add --transport http rotki-ui-storybook http://localhost:6006/mcp
+```
+
+For other agents (Codex, Gemini CLI, VS Code), `pnpm dlx mcp-add --type http --url http://localhost:6006/mcp`
+writes the config for the one you pick. Opening <http://localhost:6006/mcp> in a browser lists the tools the
+server offers.
+
+| Tool                                        | Use it to                                                                                            |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `docs-list`, `docs-show`, `docs-show-story` | Find an existing `Rui*` component and read its props, events, slots and story code before writing UI |
+| `stories-find-by-component`                 | Find every story that renders a component, including the ones of components that use it              |
+| `stories-changed`                           | List the stories your uncommitted changes affect                                                     |
+| `stories-preview`                           | Get links to stories, with args and globals such as `theme: 'dark'`, to look at the result           |
+| `test-run`                                  | Run story tests and axe on given stories or on the changed ones, as `test:storybook` does            |
+| `review-create`                             | Collect the changed stories into a review page for a person to go through                            |
+
+A workflow for changing or adding a component:
+
+1. `docs-list` and `docs-show` first, so the change reuses existing components and props instead of adding
+   near-duplicates. In `docs-show`, the component's own props come first; the long tail of `on*`, `aria-*`
+   and other native attributes are the ones forwarded through `$attrs` (`/* @vue-ignore */`).
+2. Write or update the stories next to the component (`RuiThing.stories.ts`). Every component you add or
+   change gets a story for each state it can be in, and a `play` function for behaviour.
+3. `stories-changed`, then `test-run` on them while iterating. It reports component and a11y failures per
+   story, much faster than the whole `test:storybook` run.
+4. `stories-preview` with `globals: { theme: 'light' }` and `{ theme: 'dark' }` to look at the result in both
+   themes, then open the links.
+5. Finish with the checks in [AGENTS.md](./AGENTS.md#verify-before-you-finish). `test-run` covers only the
+   stories it was given; it does not replace `lint`, `typecheck`, unit tests, the full `test:storybook` or e2e.
+
+A story tagged `!manifest` stays out of the docs tools.
+
 ## Trying a build in a consumer
 
 To test an unreleased build in rotki, rotki.com or the premium components: run `pnpm run build:prod`, then

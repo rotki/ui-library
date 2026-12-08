@@ -8,6 +8,8 @@ const config: StorybookConfig = {
     '@storybook/addon-a11y',
     '@storybook/addon-docs',
     '@storybook/addon-vitest',
+    // Serves an MCP endpoint at http://localhost:6006/mcp while `storybook dev` runs
+    '@storybook/addon-mcp',
   ],
   /*
    * Docs and controls come from server-side docgen, which reads props, events and slots with

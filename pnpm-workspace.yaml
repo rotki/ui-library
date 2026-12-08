@@ -12,6 +12,7 @@ minimumReleaseAgeExclude:
   - '@storybook/addon-a11y@11.0.3'
   - '@storybook/addon-docs@11.0.3'
   - '@storybook/addon-links@11.0.3'
+  - '@storybook/addon-mcp@11.0.3'
   - '@storybook/addon-themes@11.0.3'
   - '@storybook/addon-vitest@11.0.3'
   - '@storybook/builder-vite@11.0.3'
@@ -56,6 +57,7 @@ catalog:
   '@storybook/addon-a11y': 11.0.3
   '@storybook/addon-docs': 11.0.3
   '@storybook/addon-links': 11.0.3
+  '@storybook/addon-mcp': 11.0.3
   '@storybook/addon-themes': 11.0.3
   '@storybook/addon-vitest': 11.0.3
   '@storybook/vue3-vite': 11.0.3

@@ -24,7 +24,7 @@
     },
     {
       "groupName": "storybook monorepo",
-      "matchPackageNames": ["storybook", "@storybook/addon-a11y", "@storybook/addon-docs", "@storybook/addon-links", "@storybook/addon-themes", "@storybook/addon-vitest", "@storybook/vue3-vite", "eslint-plugin-storybook"]
+      "matchPackageNames": ["storybook", "@storybook/addon-a11y", "@storybook/addon-docs", "@storybook/addon-links", "@storybook/addon-mcp", "@storybook/addon-themes", "@storybook/addon-vitest", "@storybook/vue3-vite", "eslint-plugin-storybook"]
     },
     {
       "groupName": "vue monorepo",

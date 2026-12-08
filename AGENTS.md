@@ -67,6 +67,21 @@ Update them with `pnpm dlx skills update -g`. They are written for Vue projects 
 disagree with this file, this file wins. In particular, `vue-testing-best-practices` shows
 `@testing-library/vue`, while this repository uses `@vue/test-utils`: do not add a second testing library.
 
+## Storybook MCP
+
+While `pnpm run storybook` runs, Storybook serves an MCP server at `http://localhost:6006/mcp`; setup, the
+tools and a component workflow are in [CONTRIBUTING.md](./CONTRIBUTING.md#storybook-and-its-mcp-server).
+When it is connected, look up existing components with `docs-list`/`docs-show` before writing UI, run
+`test-run` on the stories `stories-changed` reports while iterating, and use `stories-preview` to look at
+light and dark theme. `test-run` is a fast loop, not a substitute for the checks under "Verify before you
+finish". Do not install Storybook's own agent skills (`storybook automigrate skills`) alongside it: they give
+the same instructions twice.
+
+The server tells the agent to run `npx storybook skills <id> --mcp` (`component-docs`, `write-stories`,
+`ui-review`) before it edits UI. Run them from the root as
+`pnpm --filter @rotki/ui-library exec storybook skills <id> --mcp` instead; they print the instructions,
+already fitted to this project's CSF factories setup.
+
 ## Hard rules
 
 Follow these in every change. Where existing code breaks one, leave it unless the change touches it.
