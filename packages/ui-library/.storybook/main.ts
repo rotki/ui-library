@@ -9,15 +9,35 @@ const config: StorybookConfig = {
     '@storybook/addon-docs',
     '@storybook/addon-vitest',
   ],
-  framework: {
-    name: '@storybook/vue3-vite',
-    options: {
-      docgen: {
-        plugin: 'vue-component-meta',
-        tsconfig: 'tsconfig.lib.json',
-      },
-    },
-  },
+  /*
+   * Docs and controls come from server-side docgen, which reads props, events and slots with
+   * vue-component-meta and resolves the `@/` alias by following the references in tsconfig.json.
+   */
+  framework: '@storybook/vue3-vite',
+  /*
+   * Grouped by purpose, foundations first. Components are listed rather than sorted, since the
+   * alphabetical method would also reorder each component's stories and move Default down.
+   */
+  storySorts: [{
+    order: [
+      'Foundations',
+      ['Colors', 'Tokens', 'Typography', 'Icons'],
+      'Actions',
+      ['Button', 'Button Group'],
+      'Forms',
+      ['Text Field', 'Text Area', 'Revealable Text Field', 'Menu Select', 'Auto Complete', 'Simple Select', 'Category Picker', 'Checkbox', 'Checkbox Group', 'Radio', 'Radio Group', 'Switch', 'Slider', 'Color Picker', 'File Upload'],
+      'Date & Time',
+      ['Calendar', 'Date Time Picker', 'Time Picker', 'Timezone Select'],
+      'Data Display',
+      ['Data Table', 'Table', 'Chip', 'Badge', 'Avatar', 'Avatar Group', 'Card', 'Divider', 'Icon', 'Logo'],
+      'Feedback',
+      ['Alert', 'Notification', 'Progress', 'Skeleton'],
+      'Navigation',
+      ['Tabs', 'Stepper', 'Footer Stepper', 'Accordion', 'Navigation Drawer'],
+      'Overlays',
+      ['Dialog', 'Bottom Sheet', 'Menu', 'Tooltip'],
+    ],
+  }],
   typescript: {
     check: true,
   },
