@@ -1,6 +1,6 @@
 import type { TableColumn } from '@/components/tables/RuiTableHead.vue';
-import { type GlobalMountOptions, mount } from '@vue/test-utils';
-import { get } from '@vueuse/shared';
+import { type DOMWrapper, type GlobalMountOptions, mount } from '@vue/test-utils';
+import { get, set } from '@vueuse/shared';
 import { describe, expect, it, vi } from 'vitest';
 import { type DeepReadonly, h, nextTick, ref } from 'vue';
 import RuiButton from '@/components/buttons/button/RuiButton.vue';
@@ -1949,6 +1949,56 @@ describe('components/tables/RuiDataTable.vue', () => {
 
       wrapper = createWrapper({ props: { cols: columns, rowAttr: 'id', rows: data.slice(0, 3) } });
       expect(wrapper.find('tfoot').exists()).toBe(false);
+    });
+
+    const wrapperRows = (): (string | null)[] =>
+      Array.from(wrapper.find('[data-id=table-wrapper]').element.children, child => child.getAttribute('data-id'));
+
+    it('should render the toolbar and status slots inside the table surface, above the table', () => {
+      wrapper = createWrapper({
+        props: { cols: columns, outlined: true, rowAttr: 'id', rows: data.slice(0, 3) },
+        slots: {
+          status: '<p data-id="custom-status">Failed to refresh</p>',
+          toolbar: '<input data-id="custom-search">',
+        },
+      });
+
+      expect(wrapperRows().slice(0, 3)).toEqual(['table-toolbar', 'table-status', 'table-scroller']);
+      expect(wrapper.find('[data-id=table-toolbar] [data-id=custom-search]').exists()).toBe(true);
+      expect(wrapper.find('[data-id=table-status] [data-id=custom-status]').text()).toBe('Failed to refresh');
+    });
+
+    it('should render the status row on its own, without a toolbar', () => {
+      wrapper = createWrapper({
+        props: { cols: columns, rowAttr: 'id', rows: data.slice(0, 3) },
+        slots: { status: '<p>Failed to refresh</p>' },
+      });
+
+      expect(wrapperRows().slice(0, 2)).toEqual(['table-status', 'table-scroller']);
+    });
+
+    it('should leave out an empty toolbar and keep an empty status row as a hidden live region', async () => {
+      const shown = ref<boolean>(false);
+      wrapper = createWrapper({
+        props: { cols: columns, rowAttr: 'id', rows: data.slice(0, 3) },
+        slots: {
+          status: () => (get(shown) ? h('p', 'Failed to refresh') : null),
+          toolbar: () => (get(shown) ? h('input') : null),
+        },
+      });
+      const status = (): DOMWrapper<Element> => wrapper.find('[data-id=table-status]');
+
+      expect(wrapperRows().slice(0, 2)).toEqual(['table-status', 'table-scroller']);
+      expect(status().attributes()).toMatchObject({ 'aria-live': 'polite', 'hidden': '' });
+
+      set(shown, true);
+      await nextTick();
+      expect(wrapperRows().slice(0, 3)).toEqual(['table-toolbar', 'table-status', 'table-scroller']);
+      expect(status().attributes('hidden')).toBeUndefined();
+
+      wrapper.unmount();
+      wrapper = createWrapper({ props: { cols: columns, rowAttr: 'id', rows: data.slice(0, 3) } });
+      expect(wrapperRows()[0]).toBe('table-scroller');
     });
   });
 

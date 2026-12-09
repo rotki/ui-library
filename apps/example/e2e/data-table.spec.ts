@@ -1085,6 +1085,27 @@ test.describe('data tables - custom slots', () => {
     await expect(tbody.locator('[data-id=body-append-row]')).toContainText('Appended body row');
   });
 
+  test('should put the toolbar and status rows inside the table outline, with dividers under them', async ({ page }) => {
+    const table = page.locator('[data-id=table-toolbar-status] [data-id=table]');
+    const toolbar = table.locator('> [data-id=table-toolbar]');
+    const status = table.locator('> [data-id=table-status]');
+    const scroller = table.locator('> [data-id=table-scroller]');
+
+    await expect(toolbar.getByTestId('toolbar-search')).toBeVisible();
+    await expect(table).toHaveCSS('border-top-width', '1px');
+    await expect(toolbar).toHaveCSS('border-top-width', '0px');
+
+    // the status slot renders nothing yet: its live region stays hidden, and one divider separates toolbar and table
+    await expect(status).toHaveAttribute('aria-live', 'polite');
+    await expect(status).toBeHidden();
+    await expect(scroller).toHaveCSS('border-top-width', '1px');
+
+    await toolbar.getByTestId('toggle-failure').click();
+    await expect(status.getByTestId('status-alert')).toBeVisible();
+    await expect(status).toHaveCSS('border-top-width', '1px');
+    await expect(scroller).toHaveCSS('border-top-width', '1px');
+  });
+
   test('should override group.header.content while keeping default group controls', async ({ page }) => {
     const table = page.locator('[data-id=table-group-header-content] [data-id=table]');
     await expect(table).toBeVisible();

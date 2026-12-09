@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { get } from '@vueuse/shared';
-import { Comment, computed, defineComponent, Fragment, type HTMLAttributes, provide, Text, type VNode } from 'vue';
+import { computed, defineComponent, type HTMLAttributes, provide, type VNode } from 'vue';
 import {
   avatarGroupInjectionKey,
   AvatarGroupSpacing,
@@ -10,6 +10,7 @@ import {
   resolveAvatarSizePx,
 } from '@/components/avatars/avatar-props';
 import RuiAvatar from '@/components/avatars/RuiAvatar.vue';
+import { flattenVNodes } from '@/utils/vnodes';
 import { groupStyles } from './avatar-group-styles';
 
 export interface Props {
@@ -54,26 +55,7 @@ const VNodeRenderer = defineComponent<{ vnode: VNode }>({
 
 provide(avatarGroupInjectionKey, computed(() => ({ size: get(resolvedSize), variant })));
 
-function flattenChildren(nodes: VNode[] | undefined): VNode[] {
-  if (!nodes)
-    return [];
-  const out: VNode[] = [];
-  for (const node of nodes) {
-    if (node.type === Comment)
-      continue;
-    if (node.type === Text && typeof node.children === 'string' && node.children.trim() === '')
-      continue;
-    if (node.type === Fragment && Array.isArray(node.children)) {
-      const inner = node.children.filter((c): c is VNode => typeof c === 'object' && c !== null && 'type' in c);
-      out.push(...flattenChildren(inner));
-      continue;
-    }
-    out.push(node);
-  }
-  return out;
-}
-
-const children = computed<VNode[]>(() => flattenChildren(slots.default?.()));
+const children = computed<VNode[]>(() => flattenVNodes(slots.default?.()));
 
 const visible = computed<VNode[]>(() => {
   if (max === undefined)

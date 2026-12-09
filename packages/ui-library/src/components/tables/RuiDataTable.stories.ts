@@ -3,6 +3,7 @@ import type { TableColumn } from '@/components/tables/RuiTableHead.vue';
 import { objectOmit } from '@vueuse/shared';
 import { expect } from 'storybook/test';
 import { computed, ref } from 'vue';
+import RuiAlert from '@/components/alerts/RuiAlert.vue';
 import RuiButton from '@/components/buttons/button/RuiButton.vue';
 import RuiCard from '@/components/cards/RuiCard.vue';
 import RuiTextField from '@/components/forms/text-field/RuiTextField.vue';
@@ -262,6 +263,8 @@ const meta = preview.meta<typeof RuiDataTable<User>, Decorator, DataTableMetaArg
           'update:options',
           'update:expanded',
           'tfoot',
+          'toolbar',
+          'status',
           'no-data',
           'empty-description',
           // eslint-disable-next-line no-template-curly-in-string -- documents the dynamic slot name, it is not an interpolation
@@ -437,6 +440,65 @@ export const FollowUpRow = meta.story({
     await userEvent.click(canvas.getAllByRole('button', { expanded: false })[0]);
     const ids = [...canvasElement.querySelectorAll('tbody > tr')].slice(0, 3).map(row => row.getAttribute('data-id'));
     await expect(ids).toEqual(['row', 'row-append', 'row-expanded']);
+  },
+});
+
+/**
+ * Controls in the `toolbar` slot and a full-width strip in the `status` slot share the table's
+ * outline. The status row is hidden while the strip's `v-if` is false.
+ */
+export const WithToolbar = meta.story({
+  args: {
+    cols: columns,
+    outlined: true,
+    pagination: { limit: 5, page: 1, total: 50 },
+    rows: data,
+  },
+  render: args => ({
+    components: { RuiAlert, RuiButton, RuiDataTable, RuiTextField },
+    setup() {
+      const search = ref<string>('');
+      const failed = ref<boolean>(false);
+      return { args, failed, search };
+    },
+    template: `
+      <RuiDataTable v-bind="args" :search="search">
+        <template #toolbar>
+          <RuiTextField
+            v-model="search"
+            class="w-full sm:w-72"
+            color="primary"
+            dense
+            label="Search"
+            label-placement="hidden"
+            placeholder="Search…"
+            prepend-icon="lu-search"
+            details="hidden"
+            name="search"
+            autocomplete="off"
+          />
+          <RuiButton class="ml-auto" variant="outlined" @click="failed = !failed">
+            Toggle Failure
+          </RuiButton>
+        </template>
+        <template #status>
+          <RuiAlert
+            v-if="failed"
+            type="error"
+            description="Two accounts failed to refresh. Check their connections, then refresh again."
+          />
+        </template>
+      </RuiDataTable>
+    `,
+  }),
+  async play({ canvas, canvasElement, userEvent }) {
+    const status = canvasElement.querySelector('[data-id=table-wrapper] > [data-id=table-status]');
+    await expect(canvasElement.querySelector('[data-id=table-wrapper] > [data-id=table-toolbar]')).toBeVisible();
+    await expect(status).toHaveAttribute('aria-live', 'polite');
+    await expect(status).not.toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Toggle Failure' }));
+    await expect(status).toBeVisible();
+    await expect(canvas.getByText(/Two accounts failed to refresh/)).toBeVisible();
   },
 });
 

@@ -6,7 +6,7 @@ import { computed, type HTMLAttributes, onMounted, toValue, useTemplateRef, watc
 import { dataTableStyles } from '@/components/tables/data-table-styles';
 import { type DataTableClasses, type DataTableGroupLabel, provideDataTableContext, provideDataTableNested, useDataTableNested } from '@/components/tables/data-table/context';
 import RuiDataTableBody from '@/components/tables/data-table/RuiDataTableBody.vue';
-import RuiDataTableMobileSort from '@/components/tables/data-table/RuiDataTableMobileSort.vue';
+import RuiDataTableTop from '@/components/tables/data-table/RuiDataTableTop.vue';
 import RuiTableHead, {
   type GroupData,
   type TableColumn,
@@ -201,7 +201,20 @@ const emit = defineEmits<DataTableModelEmits<T, IdType, TSort> & {
   'retry': [];
 }>();
 
-const slots = defineSlots<Partial<
+const slots = defineSlots<{
+  /**
+   * Controls that act on the table, such as a search field, filters and actions, in a wrapping row
+   * above it. The row sits inside the table's surface, under its outline and rounding, with a
+   * divider below, so table and controls read as one unit.
+   */
+  toolbar?: () => any;
+  /**
+   * Full-width content between the toolbar and the table, such as an alert or a failure strip.
+   * No padding of its own. The row is a polite live region, so content appearing in it is announced;
+   * it is hidden while the slot renders nothing (its content behind a false `v-if`).
+   */
+  status?: () => any;
+} & Partial<
   Record<`header.${string}`, (props: { column: TableColumn<T> }) => any> &
   Record<`item.${string}`, (props: { column: TableColumn<T>; row: T; index: number }) => any> & {
     'body.prepend': (props: { colspan: number }) => any;
@@ -410,7 +423,8 @@ const showPagination = computed<boolean>(() => !!get(paginationData) && !hidePag
  * stack, as does the bar of a table with `disableStickyPagination`.
  */
 const paginationMayStick = computed<boolean>(() => !disableStickyPagination && !isNestedTable);
-const canStickPagination = useStickyPaginationBar(tableWrapper, () => get(paginationMayStick) && get(showPagination));
+// the scroller, not the wrapper, so a toolbar and status strip above the rows do not count toward the threshold
+const canStickPagination = useStickyPaginationBar(tableScroller, () => get(paginationMayStick) && get(showPagination));
 const paginationStuck = computed<boolean>(() => get(paginationMayStick) && get(canStickPagination));
 
 const paginationBarElement = computed<HTMLElement | undefined>(() => {
@@ -580,25 +594,30 @@ provideDataTableContext<T, IdType>({
     :class="ui.wrapper()"
     data-id="table-wrapper"
   >
-    <div
-      v-if="showMobileSort"
-      :class="stickyMobileToolbar ? 'sticky z-rui-raised bg-rui-background pt-2' : 'contents'"
-      :style="stickyMobileToolbar ? { top: `${stickyHeaderOffset ?? 0}px` } : undefined"
-      data-id="table-mobile-toolbar-sticky"
+    <RuiDataTableTop
+      :toolbar-class="ui.toolbar()"
+      :show-mobile-sort="showMobileSort"
+      :sticky-mobile-sort="stickyMobileToolbar"
+      :sticky-offset="stickyHeaderOffset"
+      :columns="columns"
+      :column-attr="columnAttr"
+      :sorted-map="sortedMap"
+      :dense="dense"
+      @sort="onSort($event)"
     >
-      <div
-        class="flex justify-end p-2"
-        data-id="table-mobile-toolbar"
+      <template
+        v-if="slots.toolbar"
+        #toolbar
       >
-        <RuiDataTableMobileSort
-          :columns="columns"
-          :column-attr="columnAttr"
-          :sorted-map="sortedMap"
-          :dense="dense"
-          @sort="onSort($event)"
-        />
-      </div>
-    </div>
+        <slot name="toolbar" />
+      </template>
+      <template
+        v-if="slots.status"
+        #status
+      >
+        <slot name="status" />
+      </template>
+    </RuiDataTableTop>
     <div
       ref="tableScroller"
       :class="[ui.scroller(), isMobile && !showMobileSort ? 'pt-2' : '']"

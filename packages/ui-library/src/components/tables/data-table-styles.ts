@@ -27,6 +27,8 @@ export const dataTableStyles = tv({
   slots: {
     // `clip`, not `hidden`, which may shrink the item below its rows; its own surface reads the same anywhere
     wrapper: 'relative between:border-t between:border-b-0 between:border-rui-divider overflow-clip bg-rui-surface',
+    // the `toolbar` slot's row; the wrapper draws the divider under it
+    toolbar: 'flex flex-wrap items-center gap-3 p-3',
     // focusable only while it scrolls with nothing to tab to (useKeyboardScroll), ring drawn inside
     scroller: 'overflow-x-auto overflow-y-hidden [clip-path:inset(0_0_0_0)] outline-hidden focus-visible:focus-ring focus-visible:-outline-offset-2',
     table: 'min-w-full table-fixed between:border-t between:border-b-0 between:border-rui-divider whitespace-nowrap mx-auto my-0 max-w-fit relative border-rui-divider',

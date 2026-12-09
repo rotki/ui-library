@@ -1,12 +1,17 @@
 <script lang="ts" setup>
 import type { ExtendedUser } from '@/data/tables';
 import {
+  RuiAlert,
   RuiButton,
   RuiDataTable,
   RuiIcon,
+  RuiTextField,
 } from '@rotki/ui-library/components';
 import { ref } from 'vue';
 import { fixedColumns, fixedRows } from '@/data/table-configs';
+
+const search = ref<string>('');
+const failed = ref<boolean>(false);
 
 const groupContent = ref<keyof ExtendedUser | (keyof ExtendedUser)[] | undefined>(['username']);
 const collapsedContent = ref<ExtendedUser[]>([]);
@@ -70,6 +75,58 @@ const collapsedFull = ref<ExtendedUser[]>([]);
                 Appended body row
               </td>
             </tr>
+          </template>
+        </RuiDataTable>
+      </div>
+
+      <div
+        class="flex flex-col gap-3"
+        data-id="table-toolbar-status"
+      >
+        <h4>Toolbar &amp; Status Slots</h4>
+        <p class="text-sm text-rui-text-secondary">
+          Controls in <code>toolbar</code> and a full-width strip in <code>status</code>,
+          inside the table's outline
+        </p>
+        <RuiDataTable
+          :rows="fixedRows"
+          :cols="fixedColumns"
+          :search="search"
+          row-attr="id"
+          outlined
+          data-id="table"
+        >
+          <template #toolbar>
+            <RuiTextField
+              v-model="search"
+              class="w-full sm:w-72"
+              color="primary"
+              dense
+              label="Search"
+              label-placement="hidden"
+              placeholder="Search…"
+              prepend-icon="lu-search"
+              details="hidden"
+              name="search"
+              autocomplete="off"
+              data-id="toolbar-search"
+            />
+            <RuiButton
+              class="ml-auto"
+              variant="outlined"
+              data-id="toggle-failure"
+              @click="failed = !failed"
+            >
+              Toggle Failure
+            </RuiButton>
+          </template>
+          <template #status>
+            <RuiAlert
+              v-if="failed"
+              type="error"
+              description="Two accounts failed to refresh. Check their connections, then refresh again."
+              data-id="status-alert"
+            />
           </template>
         </RuiDataTable>
       </div>
