@@ -12,6 +12,7 @@ import { useTabRouting } from '@/components/tabs/tabs/use-tab-routing';
 import { useTabScroll } from '@/components/tabs/tabs/use-tab-scroll';
 import { useKeyboardScroll } from '@/composables/keyboard-scroll';
 import { type ModelValueEmits, usePropModel } from '@/composables/prop-model';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { tabsStyles } from './tabs-styles';
 
 /** Comes first: the component is generic, and only the declarations that open the script are hoisted out of its setup function. */
@@ -57,6 +58,8 @@ const {
 } & /* @vue-ignore */ Omit<HTMLAttributes, keyof Props>>();
 
 defineEmits<ModelValueEmits<T>>();
+
+const { t } = useRuiI18n();
 
 /*
  * A prop and an event rather than `defineModel`: the `0` default is no `T`, and without a default
@@ -233,7 +236,7 @@ onMounted(() => {
         icon
         size="sm"
         tabindex="-1"
-        aria-label="Scroll tabs back"
+        :aria-label="t('rui.tabs.scroll_back')"
         :disabled="prevArrowDisabled"
         @click="onPrevSliderClick()"
       >
@@ -277,7 +280,7 @@ onMounted(() => {
         icon
         size="sm"
         tabindex="-1"
-        aria-label="Scroll tabs forward"
+        :aria-label="t('rui.tabs.scroll_forward')"
         :disabled="nextArrowDisabled"
         @click="onNextSliderClick()"
       >

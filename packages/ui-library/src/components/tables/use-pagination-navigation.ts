@@ -1,6 +1,7 @@
 import type { TableOptions } from '@/composables/defaults/table';
 import { get, set } from '@vueuse/shared';
 import { computed, type ComputedRef, type MaybeRefOrGetter, type Ref, toValue, type WritableComputedRef } from 'vue';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { formatInteger } from '@/utils/helpers';
 
 interface LimitEntry { limit: number }
@@ -35,6 +36,8 @@ export function usePaginationNavigation(
   tableDefaults: TableOptions,
   rangesThreshold: MaybeRefOrGetter<number> = 500,
 ): UsePaginationNavigationReturn {
+  const { t } = useRuiI18n();
+
   const limits = computed<LimitEntry[]>(() =>
     (get(modelValue).limits ?? get(tableDefaults.limits)).map(limit => ({ limit })),
   );
@@ -82,9 +85,11 @@ export function usePaginationNavigation(
   const indicatorText = computed<string>(() => {
     const { total } = get(modelValue);
     if (get(useInputJump))
-      return `of ${formatInteger(get(pages))}`;
+      return t('rui.table_pagination.of_total', { total: formatInteger(get(pages)) });
 
-    return total ? `of ${formatInteger(total)}` : `0 of 0`;
+    return total
+      ? t('rui.table_pagination.of_total', { total: formatInteger(total) })
+      : t('rui.table_pagination.zero_of_zero');
   });
 
   const currentRange = computed<number>({

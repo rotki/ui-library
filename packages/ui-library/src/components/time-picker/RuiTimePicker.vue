@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import type { RuiI18nKey } from '@/i18n/messages';
 import { isDefined } from '@vueuse/core';
 import { get, set } from '@vueuse/shared';
 import { computed, type HTMLAttributes, nextTick, onMounted, ref, type StyleValue, useTemplateRef, watch } from 'vue';
 import { timePickerStyles } from '@/components/time-picker/time-picker-styles';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { TimeAccuracy } from '@/consts/time-accuracy';
 import { assert } from '@/utils/assert';
 
@@ -23,7 +25,18 @@ const editMode = defineModel<TimePickerSelection>('selection', { default: 'hour'
 
 const { accuracy = TimeAccuracy.MINUTE, borderless = false } = defineProps<RuiTimePickerProps & /* @vue-ignore */ Omit<HTMLAttributes, keyof RuiTimePickerProps>>();
 
+const { t } = useRuiI18n();
+
 const ui = timePickerStyles();
+
+const CLOCK_FACE_LABELS = {
+  hour: 'rui.time_picker.select_hour',
+  millisecond: 'rui.time_picker.select_millisecond',
+  minute: 'rui.time_picker.select_minute',
+  second: 'rui.time_picker.select_second',
+} satisfies Record<TimePickerSelection, RuiI18nKey>;
+
+const clockFaceLabel = computed<string>(() => t(CLOCK_FACE_LABELS[get(editMode)]));
 
 const FULL_CIRCLE = 360;
 const TWELVE_HOURS = 12;
@@ -53,6 +66,8 @@ const showMillisecond = computed<boolean>(() => accuracy === TimeAccuracy.MILLIS
 const period = computed<'PM' | 'AM'>(() =>
   isDefined(selectedHour) && get(selectedHour) >= TWELVE_HOURS ? 'PM' : 'AM',
 );
+
+const periodText = computed<string>(() => (get(period) === 'PM' ? t('rui.time_picker.pm') : t('rui.time_picker.am')));
 
 const displayHour = computed<number | undefined>(() => {
   if (!isDefined(selectedHour)) {
@@ -416,7 +431,7 @@ onMounted(() => {
 <template>
   <div
     role="group"
-    aria-label="Time picker"
+    :aria-label="t('rui.time_picker.label')"
     :class="ui.root({ bordered: !borderless })"
   >
     <div :class="ui.digitalDisplay()">
@@ -483,18 +498,18 @@ onMounted(() => {
       </div>
       <button
         type="button"
-        aria-label="Toggle AM/PM"
+        :aria-label="t('rui.time_picker.toggle_period')"
         :class="ui.period()"
         @click="toggleAmPm()"
       >
-        {{ period }}
+        {{ periodText }}
       </button>
     </div>
 
     <div
       ref="clockFace"
       role="listbox"
-      :aria-label="`Select ${editMode}`"
+      :aria-label="clockFaceLabel"
       :class="ui.clockFace()"
       @mousedown="startDrag($event)"
       @touchstart="startDrag($event)"

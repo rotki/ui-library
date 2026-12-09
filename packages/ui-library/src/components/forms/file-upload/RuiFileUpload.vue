@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="T extends File | File[] | undefined">
+import type { RuiI18nKeyParams } from '@/i18n/messages';
 import type { RuiIcons } from '@/icons';
 import type { InputAttributes } from '@/types/attributes';
 import { useDropZone } from '@vueuse/core';
@@ -7,10 +8,23 @@ import { computed, type Ref, ref, useTemplateRef, watch } from 'vue';
 import RuiFormTextDetail from '@/components/helpers/RuiFormTextDetail.vue';
 import RuiIcon from '@/components/icons/RuiIcon.vue';
 import RuiProgress from '@/components/progress/RuiProgress.vue';
-import { useRuiI8n } from '@/composables/use-rui-i18n';
-import { RUI_I18N_KEYS } from '@/i18n/keys';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { type FormDetails, useFormDetails, useFormTextDetail } from '@/utils/form-text-detail';
 import { formatFileSize, getNonRootAttrs, getRootAttrs } from '@/utils/helpers';
+
+export type FileUploadErrorCode = 'too_many' | 'wrong_type' | 'too_large';
+
+/**
+ * Why a selection was rejected. `code` and `params` let an app word or handle each case itself;
+ * `message` is the text the component shows, from the `rui.file_upload.<code>` translation key.
+ */
+export type FileUploadError = {
+  [Code in FileUploadErrorCode]: {
+    code: Code;
+    params: RuiI18nKeyParams<`rui.file_upload.${Code}`>;
+    message: string;
+  };
+}[FileUploadErrorCode];
 
 export interface FileUploadProps {
   /** File type filter (HTML accept attribute syntax). e.g. '.csv', 'image/*', '.png,.jpg' */
@@ -78,7 +92,9 @@ const {
 } = defineProps<FileUploadProps & /* @vue-ignore */ Omit<InputAttributes, keyof FileUploadProps | 'onError'>>();
 
 const emit = defineEmits<{
-  error: [message: string];
+  /** The rejection's text. `error-detail` carries the same rejection with its code and parameters. */
+  'error': [message: string];
+  'error-detail': [error: FileUploadError];
 }>();
 
 defineSlots<{
@@ -87,7 +103,7 @@ defineSlots<{
   description?: () => any;
 }>();
 
-const { t } = useRuiI8n();
+const { t } = useRuiI18n();
 
 const wrapper = useTemplateRef<HTMLDivElement>('wrapper');
 const input = useTemplateRef<HTMLInputElement>('input');
@@ -117,9 +133,9 @@ const { hasError } = useFormTextDetail(combinedErrorMessages, () => []);
 const detailsMode = useFormDetails(() => details, () => hideDetails);
 
 // a click-only dropzone does not offer dragging
-const resolvedUploadText = computed<string>(() => uploadText ?? (noDrop ? '' : t(RUI_I18N_KEYS.fileUpload.dropPrefix, 'Drag and drop or')));
-const resolvedClickToUploadText = computed<string>(() => clickToUploadText ?? t(RUI_I18N_KEYS.fileUpload.clickToUpload, 'click to upload'));
-const resolvedReplaceText = computed<string>(() => replaceText ?? t(RUI_I18N_KEYS.fileUpload.replace, 'replace file'));
+const resolvedUploadText = computed<string>(() => uploadText ?? (noDrop ? '' : t('rui.file_upload.drop_prefix')));
+const resolvedClickToUploadText = computed<string>(() => clickToUploadText ?? t('rui.file_upload.click_to_upload'));
+const resolvedReplaceText = computed<string>(() => replaceText ?? t('rui.file_upload.replace'));
 
 type WellTone = 'primary' | 'error' | 'success';
 
@@ -166,9 +182,10 @@ function matchesAccept(file: File, acceptString: string): boolean {
   });
 }
 
-function reportError(message: string): void {
-  set(internalError, message);
-  emit('error', message);
+function reportError(error: FileUploadError): void {
+  set(internalError, error.message);
+  emit('error', error.message);
+  emit('error-detail', error);
 }
 
 function clearInternalError(): void {
@@ -180,18 +197,19 @@ function validate(candidates: File[]): File[] | undefined {
     return undefined;
 
   if (!multiple && candidates.length > 1) {
-    reportError(t(RUI_I18N_KEYS.fileUpload.tooMany, 'Only one file can be uploaded'));
+    reportError({ code: 'too_many', message: t('rui.file_upload.too_many'), params: {} });
     return undefined;
   }
 
   for (const file of candidates) {
-    if (!matchesAccept(file, accept)) {
-      reportError(t(RUI_I18N_KEYS.fileUpload.wrongType, { accept }, `Only ${accept} files are allowed`));
+    if (accept && !matchesAccept(file, accept)) {
+      const params = { accept };
+      reportError({ code: 'wrong_type', message: t('rui.file_upload.wrong_type', params), params });
       return undefined;
     }
     if (maxSize !== undefined && file.size > maxSize) {
-      const size = formatFileSize(maxSize);
-      reportError(t(RUI_I18N_KEYS.fileUpload.tooLarge, { name: file.name, size }, `${file.name} exceeds the maximum size of ${size}`));
+      const params = { name: file.name, size: formatFileSize(maxSize) };
+      reportError({ code: 'too_large', message: t('rui.file_upload.too_large', params), params });
       return undefined;
     }
   }
@@ -312,7 +330,7 @@ defineExpose({
                 type="button"
                 class="p-1 rounded-full hover:bg-rui-hover transition focus-visible:focus-ring outline-hidden"
                 :disabled="disabled"
-                :aria-label="t(RUI_I18N_KEYS.fileUpload.remove, { name: file.name }, `Remove ${file.name}`)"
+                :aria-label="t('rui.file_upload.remove', { name: file.name })"
                 data-id="remove-file"
                 @click="removeFile(file)"
               >

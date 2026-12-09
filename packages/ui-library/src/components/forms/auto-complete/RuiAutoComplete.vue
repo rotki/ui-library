@@ -27,6 +27,7 @@ import {
   useAutoCompleteValue,
 } from '@/composables/forms/auto-complete';
 import { type ModelValueEmits, usePropModel } from '@/composables/prop-model';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { useFormDetails, useFormTextDetail } from '@/utils/form-text-detail';
 import { getNonRootAttrs, getRootAttrs } from '@/utils/helpers';
 import { cn } from '@/utils/tv';
@@ -50,7 +51,7 @@ const {
   details = undefined,
   hideDetails = false,
   chips = false,
-  label = 'Select',
+  label = undefined,
   labelPlacement = undefined,
   menuOptions,
   classNames,
@@ -67,7 +68,7 @@ const {
   autoSelectFirst = false,
   noFilter = false,
   hideNoData = false,
-  noDataText = 'No data available',
+  noDataText = undefined,
   filter,
   hideSelected = false,
   placeholder = '',
@@ -110,6 +111,11 @@ const slots = defineSlots<{
   'placeholder'?: (props: { disabled: boolean; readOnly: boolean }) => any;
   'footer'?: () => any;
 }>();
+
+const { t } = useRuiI18n();
+
+const resolvedLabel = computed<string>(() => label ?? t('rui.select.label'));
+const resolvedNoDataText = computed<string>(() => noDataText ?? t('rui.select.no_data'));
 
 // The component writes through this wider ref: a single select clears to `valueOnClear`, a multiple one to `[]`
 const modelValue: Ref<TValue | TClear | unknown[] | undefined> = usePropModel('modelValue', () => modelValueProp);
@@ -266,7 +272,7 @@ const { chipAttrs, selectChip } = useAutoCompleteChips<TItem>({
 /** The selected chip's text, read out by the live region so the selection is heard, not only seen. */
 const selectedChipAnnouncement = computed<string>(() => {
   const item = get(value)[get(focusedValueIndex)];
-  return chips && item !== undefined ? `${getText(item) ?? ''}, press Backspace to remove` : '';
+  return chips && item !== undefined ? t('rui.auto_complete.chip_selected', { text: getText(item) ?? '' }) : '';
 });
 
 const {
@@ -438,12 +444,12 @@ defineExpose({
     role="listbox"
   >
     <template
-      v-if="label"
+      v-if="resolvedLabel"
       #label
     >
       <RuiFieldLabel
         :id="labelId"
-        :text="label"
+        :text="resolvedLabel"
         :hidden="placement === 'hidden'"
         :required="required"
         :disabled="disabled"
@@ -561,7 +567,7 @@ defineExpose({
               :class="hideSearchInput ? 'w-0 h-0 min-w-0 opacity-0' : focusInputClass"
               role="combobox"
               :tabindex="readOnly ? -1 : undefined"
-              :aria-labelledby="label ? labelId : undefined"
+              :aria-labelledby="resolvedLabel ? labelId : undefined"
               :aria-expanded="open"
               aria-haspopup="listbox"
               :aria-controls="attrs['aria-controls']"
@@ -593,7 +599,7 @@ defineExpose({
             size="sm"
             tabindex="-1"
             data-id="clear"
-            aria-label="Clear"
+            :aria-label="t('rui.field.clear')"
             :class="[
               ui.clear(),
               focusAnyFocused && 'visible!',
@@ -703,7 +709,7 @@ defineExpose({
               class="p-4"
               data-id="no-data"
             >
-              {{ noDataText }}
+              {{ resolvedNoDataText }}
             </div>
           </slot>
         </div>

@@ -14,6 +14,7 @@ import { type LabelPlacement, useLabelPlacement } from '@/composables/defaults/f
 import { getOptionHeight, type KeyOfType, useDropdownMenu } from '@/composables/dropdown-menu';
 import { type FloatingOptions, Placement } from '@/composables/floating';
 import { type ModelValueEmits, usePropModel } from '@/composables/prop-model';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { type FormDetails, useFormDetails, useFormTextDetail } from '@/utils/form-text-detail';
 import { getNonRootAttrs, getRootAttrs } from '@/utils/helpers';
 import { cn } from '@/utils/tv';
@@ -77,7 +78,7 @@ const {
   clearable = false,
   details = undefined,
   hideDetails = false,
-  label = 'Select',
+  label = undefined,
   labelPlacement = undefined,
   menuOptions,
   classNames,
@@ -91,7 +92,7 @@ const {
   successMessages = [],
   autoSelectFirst = false,
   hideNoData = false,
-  noDataText = 'No data available',
+  noDataText = undefined,
   required = false,
 } = defineProps<MenuSelectProps<TValue, TItem, TClear, TClearable> & {
   /**
@@ -120,6 +121,11 @@ defineSlots<{
   'item.append'?: (props: { disabled: boolean; item: TItem; active: boolean }) => any;
   'no-data'?: () => any;
 }>();
+
+const { t } = useRuiI18n();
+
+const resolvedLabel = computed<string>(() => label ?? t('rui.select.label'));
+const resolvedNoDataText = computed<string>(() => noDataText ?? t('rui.select.no_data'));
 
 // The component writes through this wider ref: `clearable` writes `valueOnClear`
 const modelValue: Ref<TValue | TClear | undefined> = usePropModel('modelValue', () => modelValueProp);
@@ -227,12 +233,12 @@ const menuFloatingOptions = computed<FloatingOptions>(() => ({
     role="listbox"
   >
     <template
-      v-if="label"
+      v-if="resolvedLabel"
       #label
     >
       <RuiFieldLabel
         :id="labelId"
-        :text="label"
+        :text="resolvedLabel"
         :hidden="placement === 'hidden'"
         :required="required"
         :disabled="disabled"
@@ -253,7 +259,7 @@ const menuFloatingOptions = computed<FloatingOptions>(() => ({
           :aria-readonly="readOnly || undefined"
           :aria-required="required || undefined"
           :aria-busy="loading || undefined"
-          :aria-labelledby="label ? labelId : undefined"
+          :aria-labelledby="resolvedLabel ? labelId : undefined"
           type="button"
           :tabindex="disabled || readOnly ? -1 : 0"
           :class="ui.activator({ class: cn(classNames?.label) })"
@@ -382,7 +388,7 @@ const menuFloatingOptions = computed<FloatingOptions>(() => ({
       >
         <slot name="no-data">
           <div class="p-4">
-            {{ noDataText }}
+            {{ resolvedNoDataText }}
           </div>
         </slot>
       </div>

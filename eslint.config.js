@@ -93,6 +93,21 @@ export default rotki({
   },
 }, {
   /*
+   * Every text a component shows or announces goes through `useRuiI18n`, keyed in src/i18n/messages.ts,
+   * so an app can translate it. Literal text in a template, or in an attribute a person reads or hears,
+   * fails here; a literal built in the script is caught only in review.
+   */
+  files: ['packages/ui-library/src/components/**/*.vue'],
+  ignores: ['**/__test__/**', 'packages/ui-library/src/components/icons/IconBrowser.vue'],
+  rules: {
+    'vue/no-bare-strings-in-template': ['error', {
+      attributes: {
+        '/.+/': ['title', 'aria-label', 'aria-placeholder', 'aria-roledescription', 'aria-valuetext', 'placeholder', 'alt', 'label'],
+      },
+    }],
+  },
+}, {
+  /*
    * A component takes more props than the default eight, but a sub-component
    * the package never exports has no public API to answer for and stays near
    * the widest of them, RuiAutoCompleteOptionList at 16.
@@ -134,9 +149,18 @@ export default rotki({
     '@rotki/max-dependencies': ['error', { max: 23 }],
   },
 }, {
+  /*
+   * One above the cap each for `useRuiI18n`, which every component with text of its own imports.
+   * Passing the texts through another composable to save the import would only hide where they come from.
+   */
   files: ['packages/ui-library/src/components/forms/auto-complete/RuiAutoComplete.vue'],
   rules: {
-    '@rotki/max-dependencies': ['error', { max: 22 }],
+    '@rotki/max-dependencies': ['error', { max: 23 }],
+  },
+}, {
+  files: ['packages/ui-library/src/components/forms/category-picker/RuiCategoryPicker.vue'],
+  rules: {
+    '@rotki/max-dependencies': ['error', { max: 21 }],
   },
 }, {
   /*

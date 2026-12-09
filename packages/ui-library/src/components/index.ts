@@ -27,7 +27,11 @@ import RuiCategoryPicker, { type RuiCategoryPickerClassNames, type RuiCategoryPi
 import RuiCheckboxGroup, { type Props as CheckboxGroupProps } from '@/components/forms/checkbox/checkbox-group/RuiCheckboxGroup.vue';
 import RuiCheckbox, { type Props as CheckboxProps } from '@/components/forms/checkbox/RuiCheckbox.vue';
 import RuiFieldDefaults, { type FieldDefaultsProps } from '@/components/forms/field-defaults/RuiFieldDefaults.vue';
-import RuiFileUpload, { type FileUploadProps } from '@/components/forms/file-upload/RuiFileUpload.vue';
+import RuiFileUpload, {
+  type FileUploadError,
+  type FileUploadErrorCode,
+  type FileUploadProps,
+} from '@/components/forms/file-upload/RuiFileUpload.vue';
 import RuiRadioGroup, { type Props as RadioGroupProps } from '@/components/forms/radio-button/radio-group/RuiRadioGroup.vue';
 import RuiRadio, { type RadioProps } from '@/components/forms/radio-button/radio/RuiRadio.vue';
 import RuiRevealableTextField, { type Props as RevealableTextFieldProps } from '@/components/forms/revealable-text-field/RuiRevealableTextField.vue';
@@ -91,6 +95,8 @@ export type {
   DividerProps,
   ExpandButtonProps,
   FieldDefaultsProps,
+  FileUploadError,
+  FileUploadErrorCode,
   FileUploadProps,
   FooterStepperProps,
   GroupData,

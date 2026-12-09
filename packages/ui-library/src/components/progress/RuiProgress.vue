@@ -3,6 +3,7 @@ import type { ContextColorsType } from '@/consts/colors';
 import { get } from '@vueuse/shared';
 import { computed, type HTMLAttributes } from 'vue';
 import { ProgressVariant } from '@/components/progress/progress-props';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { progressStyles } from './progress-styles';
 
 export interface Props {
@@ -29,7 +30,7 @@ export interface Props {
    */
   size?: number | string;
   /**
-   * What is loading, as the progress bar's accessible name ("Loading" when not given)
+   * What is loading, as the progress bar's accessible name (the `rui.progress.label` text, "Loading", when not given)
    */
   ariaLabel?: string;
 }
@@ -47,10 +48,14 @@ const {
   showLabel = false,
   thickness = 4,
   size = 40,
-  ariaLabel = 'Loading',
+  ariaLabel = undefined,
 } = defineProps<Props & /* @vue-ignore */ Omit<HTMLAttributes, keyof Props>>();
 
 defineSlots<Record<string, never>>();
+
+const { t } = useRuiI18n();
+
+const resolvedAriaLabel = computed<string>(() => ariaLabel ?? t('rui.progress.label'));
 
 const CIRCLE_RADIUS = 20;
 const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * CIRCLE_RADIUS; // ~125.66
@@ -143,7 +148,7 @@ const circularStrokeStyle = computed<Record<string, string>>(() => ({
       :style="circularSize"
       :data-variant="variant"
       :data-color="color"
-      :aria-label="ariaLabel"
+      :aria-label="resolvedAriaLabel"
       :title="hasLabel && !labelFits ? label : undefined"
       aria-valuemax="100"
       aria-valuemin="0"
@@ -191,7 +196,7 @@ const circularStrokeStyle = computed<Record<string, string>>(() => ({
       :style="linearStyle"
       :data-variant="variant"
       :data-color="color"
-      :aria-label="ariaLabel"
+      :aria-label="resolvedAriaLabel"
       aria-valuemax="100"
       aria-valuemin="0"
       role="progressbar"

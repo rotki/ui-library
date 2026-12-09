@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import RuiButton from '@/components/buttons/button/RuiButton.vue';
 import RuiTextField, { type TextFieldProps } from '@/components/forms/text-field/RuiTextField.vue';
 import RuiIcon from '@/components/icons/RuiIcon.vue';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 
 export interface Props extends TextFieldProps {}
 
@@ -43,6 +44,8 @@ defineSlots<{
   append?: () => any;
 }>();
 
+const { t } = useRuiI18n();
+
 const hidden = ref<boolean>(true);
 </script>
 
@@ -74,7 +77,7 @@ const hidden = ref<boolean>(true);
       <div class="flex items-center">
         <RuiButton
           :disabled="disabled"
-          :aria-label="hidden ? 'Show password' : 'Hide password'"
+          :aria-label="hidden ? t('rui.revealable_text_field.show') : t('rui.revealable_text_field.hide')"
           tabindex="-1"
           variant="text"
           type="button"

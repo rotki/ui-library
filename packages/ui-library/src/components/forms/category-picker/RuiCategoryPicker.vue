@@ -17,6 +17,7 @@ import RuiProgress from '@/components/progress/RuiProgress.vue';
 import { type LabelPlacement, useLabelPlacement } from '@/composables/defaults/field';
 import { Placement } from '@/composables/floating';
 import { useCategoryPicker } from '@/composables/forms/category-picker/use-category-picker';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { type FormDetails, useFormDetails, useFormTextDetail } from '@/utils/form-text-detail';
 import { cn } from '@/utils/tv';
 
@@ -97,13 +98,13 @@ const {
   categoryAttr = undefined,
   keyAttr = undefined,
   textAttr = undefined,
-  label = 'Select',
-  placeholder = 'Search',
+  label = undefined,
+  placeholder = undefined,
   searchable = true,
   filter = undefined,
   showAll = true,
-  allLabel = 'All',
-  emptyText = 'No results',
+  allLabel = undefined,
+  emptyText = undefined,
   disabled = false,
   readOnly = false,
   dense = false,
@@ -137,6 +138,13 @@ defineSlots<{
   'header'?: () => any;
   'footer'?: (props: { close: () => void }) => any;
 }>();
+
+const { t } = useRuiI18n();
+
+const resolvedLabel = computed<string>(() => label ?? t('rui.select.label'));
+const resolvedPlaceholder = computed<string>(() => placeholder ?? t('rui.category_picker.search'));
+const resolvedAllLabel = computed<string>(() => allLabel ?? t('rui.category_picker.all'));
+const resolvedEmptyText = computed<string>(() => emptyText ?? t('rui.category_picker.empty'));
 
 const isOpen = ref<boolean>(false);
 const focusedPane = ref<'rail' | 'detail'>('rail');
@@ -176,7 +184,7 @@ const {
   setActiveCategory,
   syncActiveToSelection,
 } = useCategoryPicker<TValue, TItem>({
-  allLabel: () => allLabel,
+  allLabel: () => get(resolvedAllLabel),
   categoryOf: resolveCategory,
   filter: () => filter,
   items: () => items,
@@ -204,7 +212,7 @@ const shell = computed<typeof RuiMenu | typeof RuiDialog>(() => (get(isMobile) ?
  */
 function dialogShellProps(): Record<string, unknown> {
   return {
-    ariaLabel: dialogOptions?.ariaLabel ?? label,
+    ariaLabel: dialogOptions?.ariaLabel ?? get(resolvedLabel),
     bottomSheet: dialogOptions?.bottomSheet ?? true,
     maxWidth: dialogOptions?.maxWidth,
     persistent: dialogOptions?.persistent,
@@ -228,7 +236,7 @@ function menuShellProps(): Record<string, unknown> {
     closeOnContentClick: false,
     disableAutoFocus: true,
     fullWidth: true,
-    menuLabel: label,
+    menuLabel: get(resolvedLabel),
     options: { placement: Placement.bottomStart, size: true },
     persistent: dialogOptions?.persistent,
     persistOnActivatorClick: true,
@@ -489,9 +497,9 @@ watch(isOpen, onOpenChanged);
       >
         <div :class="activatorUi.wrapper()">
           <RuiFieldLabel
-            v-if="label"
+            v-if="resolvedLabel"
             :id="`${baseId}-label`"
-            :text="label"
+            :text="resolvedLabel"
             :hidden="placement === 'hidden'"
             :required="required"
             :disabled="disabled"
@@ -501,7 +509,7 @@ watch(isOpen, onOpenChanged);
             role="combobox"
             data-id="activator"
             :class="activatorUi.activator()"
-            :aria-labelledby="label ? `${baseId}-label` : undefined"
+            :aria-labelledby="resolvedLabel ? `${baseId}-label` : undefined"
             aria-haspopup="dialog"
             :aria-controls="isOpen ? `${baseId}-panel` : undefined"
             :aria-expanded="isOpen"
@@ -532,11 +540,11 @@ watch(isOpen, onOpenChanged);
               ref="activatorRef"
               data-id="search-input"
               :value="isTyping ? searchInput : (($slots.selection && selectedItem) ? '' : (selectedText ?? ''))"
-              :placeholder="isTyping ? placeholder : ''"
+              :placeholder="isTyping ? resolvedPlaceholder : ''"
               :readonly="!canType"
               :disabled="disabled"
               :aria-invalid="hasError || undefined"
-              :aria-labelledby="label ? `${baseId}-label` : undefined"
+              :aria-labelledby="resolvedLabel ? `${baseId}-label` : undefined"
               class="bg-transparent outline-hidden"
               :class="[activatorUi.value(), !canType && 'cursor-pointer']"
               @input="onInput($event)"
@@ -596,14 +604,14 @@ watch(isOpen, onOpenChanged);
       >
         <slot name="header">
           <div :class="ui.title()">
-            {{ label }}
+            {{ resolvedLabel }}
           </div>
         </slot>
         <RuiTextField
           v-if="searchable && isMobile"
           v-model="searchInput"
           :class="cn(classNames?.search)"
-          :placeholder="placeholder"
+          :placeholder="resolvedPlaceholder"
           :dense="dense"
           prepend-icon="lu-search"
           details="hidden"
@@ -620,7 +628,7 @@ watch(isOpen, onOpenChanged);
           :class="ui.rail({ class: cn(classNames?.rail) })"
           role="tablist"
           aria-orientation="vertical"
-          :aria-label="label"
+          :aria-label="resolvedLabel"
           :aria-activedescendant="focusedPane === 'rail' && activeRailIndex >= 0 ? `${baseId}-cat-${activeRailIndex}` : undefined"
           tabindex="0"
           data-id="rail"
@@ -662,7 +670,7 @@ watch(isOpen, onOpenChanged);
           ref="detailRef"
           :class="ui.detail({ class: cn(classNames?.detail) })"
           role="listbox"
-          :aria-label="activeCategory ?? allLabel"
+          :aria-label="activeCategory ?? resolvedAllLabel"
           :aria-activedescendant="focusedPane === 'detail' && !isEmpty ? `${baseId}-opt-${highlightedItemIndex}` : undefined"
           tabindex="0"
           data-id="detail"
@@ -686,7 +694,7 @@ watch(isOpen, onOpenChanged);
                 name="lu-chevron-left"
                 size="18"
               />
-              <span>{{ activeCategory ?? allLabel }}</span>
+              <span>{{ activeCategory ?? resolvedAllLabel }}</span>
             </button>
           </template>
 
@@ -695,7 +703,7 @@ watch(isOpen, onOpenChanged);
             name="empty"
           >
             <div :class="ui.empty()">
-              {{ emptyText }}
+              {{ resolvedEmptyText }}
             </div>
           </slot>
 

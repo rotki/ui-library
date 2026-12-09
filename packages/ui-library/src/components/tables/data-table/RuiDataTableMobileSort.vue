@@ -6,6 +6,7 @@ import RuiButton from '@/components/buttons/button/RuiButton.vue';
 import RuiIcon from '@/components/icons/RuiIcon.vue';
 import RuiMenu from '@/components/overlays/menu/RuiMenu.vue';
 import { getColumnLabel, SortDirection } from '@/components/tables/table-props';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 
 const {
   columns,
@@ -22,6 +23,8 @@ const {
 const emit = defineEmits<{
   sort: [value: { key: TableRowKey<T>; direction?: SortDirection }];
 }>();
+
+const { t } = useRuiI18n();
 
 const sortableColumns = computed<TableColumn<T>[]>(() => columns.filter(column => column.sortable));
 
@@ -40,10 +43,10 @@ function isActive(key: TableColumn<T>['key']): boolean {
 const activeLabel = computed<string>(() => {
   const active = get(sortableColumns).filter(column => isActive(column.key));
   if (active.length === 0)
-    return 'Sort';
+    return t('rui.data_table.sort');
   if (active.length === 1)
     return columnLabel(active[0]!);
-  return `${active.length} sorts`;
+  return t('rui.data_table.sort_count', { count: active.length });
 });
 
 /**

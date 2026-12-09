@@ -17,8 +17,7 @@ import RuiMenu from '@/components/overlays/menu/RuiMenu.vue';
 import { type LabelPlacement, useLabelPlacement } from '@/composables/defaults/field';
 import { type FloatingOptions, Placement } from '@/composables/floating';
 import { type ModelValueEmits, usePropModel } from '@/composables/prop-model';
-import { useRuiI8n } from '@/composables/use-rui-i18n';
-import { RUI_I18N_KEYS } from '@/i18n/keys';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { type FormDetails, useFormDetails, useFormTextDetail } from '@/utils/form-text-detail';
 import { getNonRootAttrs, getRootAttrs } from '@/utils/helpers';
 import { cn } from '@/utils/tv';
@@ -172,17 +171,15 @@ const isHovered = ref<boolean>(false);
 const cursorPosition = ref<number>(0);
 const currentValue = ref<number>();
 
-const { t } = useRuiI8n();
+const { t } = useRuiI18n();
 
-const keys = RUI_I18N_KEYS.dateTimePicker;
-
-const fieldLabel = computed<string>(() => label ?? t(keys.label, 'Pick a date'));
+const fieldLabel = computed<string>(() => label ?? t('rui.date_time_picker.label'));
 const inputId = useId();
 const placement = useLabelPlacement(() => labelPlacement);
-const clearLabel = computed<string>(() => t(keys.clearValue, 'Clear the date'));
+const clearLabel = computed<string>(() => t('rui.date_time_picker.clear_value'));
 const toggleLabel = computed<string>(() => (get(isOpen)
-  ? t(keys.closeCalendar, 'Close the calendar')
-  : t(keys.openCalendar, 'Open the calendar')));
+  ? t('rui.date_time_picker.close_calendar')
+  : t('rui.date_time_picker.open_calendar')));
 
 const textInput = useTemplateRef<HTMLInputElement>('textInput');
 const activator = useTemplateRef<HTMLDivElement>('activator');
@@ -377,7 +374,7 @@ const ui = computed<ReturnType<typeof dateTimePickerStyles>>(() => dateTimePicke
 }));
 
 const pasteMessage = computed<string>(() => (get(pasteRejected)
-  ? t(keys.pasteUnreadable, 'Could not read a date from the pasted text')
+  ? t('rui.date_time_picker.paste_unreadable')
   : ''));
 
 /**

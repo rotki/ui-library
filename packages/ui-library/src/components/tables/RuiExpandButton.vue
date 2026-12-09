@@ -3,6 +3,7 @@ import type { ButtonHTMLAttributes } from 'vue';
 import type { RuiIcons } from '@/icons';
 import RuiButton from '@/components/buttons/button/RuiButton.vue';
 import RuiIcon from '@/components/icons/RuiIcon.vue';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 
 export interface Props {
   expanded: boolean;
@@ -19,12 +20,14 @@ const { expanded, icon = 'lu-chevron-down' } = defineProps<Props & /* @vue-ignor
 defineSlots<{
   default?: () => any;
 }>();
+
+const { t } = useRuiI18n();
 </script>
 
 <template>
   <RuiButton
     class="relative"
-    aria-label="Expand row"
+    :aria-label="t('rui.data_table.expand_row')"
     :aria-expanded="expanded"
     data-id="expand-button"
     icon

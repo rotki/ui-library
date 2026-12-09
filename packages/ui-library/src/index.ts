@@ -1,5 +1,5 @@
-import type { App } from 'vue';
 import type { InitThemeOptions } from '@/types/theme';
+import { type App, toValue } from 'vue';
 import { createFieldDefaults, type FieldOptions, FieldSymbol } from '@/composables/defaults/field';
 import { type LogoOptions, LogoSymbol } from '@/composables/defaults/logo';
 import {
@@ -27,7 +27,7 @@ export type { RuiI18nParams, RuiI18nProvider };
 
 export { contextColors, type ContextColorsType } from '@/consts/colors';
 
-export { translationKeys } from '@/i18n/keys';
+export { ruiDefaultMessages, type RuiI18nKey, type RuiI18nKeyParams, translationKeys } from '@/i18n/messages';
 
 export * from '@/icons';
 
@@ -131,6 +131,7 @@ export function createRuiI8nPlugin(i18nInstance: RuiI18nInstance): { install: (a
       app.provide(RUI_I18N_INJECTION_KEY, {
         t: global.t.bind(global),
         te: global.te.bind(global),
+        locale: (): string => toValue(global.locale) ?? '',
       });
     },
   };

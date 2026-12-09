@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { clamp, get, set } from '@vueuse/shared';
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { cn } from '@/utils/tv';
 import { colorHueStyles } from './color-hue-styles';
 import { roundTwoDecimal, useElementDrag } from './utils';
@@ -17,6 +18,8 @@ defineOptions({
 });
 
 const modelValue = defineModel<number>({ required: true });
+
+const { t } = useRuiI18n();
 
 const barElement = useTemplateRef<HTMLElement>('barElement');
 
@@ -85,7 +88,7 @@ onMounted(() => {
   <div
     ref="barElement"
     role="slider"
-    aria-label="Hue"
+    :aria-label="t('rui.color_picker.hue')"
     :aria-valuenow="modelValue"
     aria-valuemin="0"
     aria-valuemax="360"

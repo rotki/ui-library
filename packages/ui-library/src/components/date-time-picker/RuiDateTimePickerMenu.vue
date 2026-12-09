@@ -7,8 +7,7 @@ import RuiCalendar from '@/components/calendar/RuiCalendar.vue';
 import RuiTimezoneSelect from '@/components/date-time-picker/RuiTimezoneSelect.vue';
 import RuiIcon from '@/components/icons/RuiIcon.vue';
 import RuiTimePicker, { type TimePickerSelection } from '@/components/time-picker/RuiTimePicker.vue';
-import { useRuiI8n } from '@/composables/use-rui-i18n';
-import { RUI_I18N_KEYS } from '@/i18n/keys';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 
 defineOptions({
   name: 'RuiDateTimePickerMenu',
@@ -42,9 +41,7 @@ defineSlots<{
   default: () => any;
 }>();
 
-const { t } = useRuiI8n();
-
-const keys = RUI_I18N_KEYS.dateTimePicker;
+const { t } = useRuiI18n();
 
 interface ActionConfig {
   id: DateTimePickerAction;
@@ -59,19 +56,19 @@ const actionConfig = computed<ActionConfig[]>(() => {
       handler: () => emit('clear'),
       icon: 'lu-x',
       id: 'clear',
-      label: t(keys.clear, 'Clear'),
+      label: t('rui.date_time_picker.clear'),
     },
     now: {
       handler: () => emit('set-now'),
       icon: 'lu-clock',
       id: 'now',
-      label: t(keys.now, 'Now'),
+      label: t('rui.date_time_picker.now'),
     },
     today: {
       handler: () => emit('set-today'),
       icon: 'lu-calendar-days',
       id: 'today',
-      label: t(keys.today, 'Today'),
+      label: t('rui.date_time_picker.today'),
     },
   };
 

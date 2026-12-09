@@ -6,8 +6,7 @@ import type { FormDetails } from '@/utils/form-text-detail';
 import { computed, type HTMLAttributes } from 'vue';
 import { timezones } from '@/components/date-time-picker/timezones';
 import RuiAutoComplete from '@/components/forms/auto-complete/RuiAutoComplete.vue';
-import { useRuiI8n } from '@/composables/use-rui-i18n';
-import { RUI_I18N_KEYS } from '@/i18n/keys';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 
 export interface RuiTimezoneSelectProps {
   disabled?: boolean;
@@ -54,9 +53,9 @@ const {
   menuOptions,
 } = defineProps<RuiTimezoneSelectProps & /* @vue-ignore */ Omit<HTMLAttributes, keyof RuiTimezoneSelectProps>>();
 
-const { t } = useRuiI8n();
+const { t } = useRuiI18n();
 
-const fieldLabel = computed<string>(() => label ?? t(RUI_I18N_KEYS.timezoneSelect.label, 'Timezone'));
+const fieldLabel = computed<string>(() => label ?? t('rui.timezone_select.label'));
 
 interface TimezoneOption {
   value: string;

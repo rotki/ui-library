@@ -81,7 +81,7 @@ export interface Props<T, K extends keyof T> {
    */
   rangesThreshold?: number;
   /**
-   * The text and icon shown when there are no rows, e.g.
+   * The text shown when there are no rows (else the `rui.data_table.empty` text), e.g.
    * `:empty="\{ icon: 'transactions-line', label: 'No transactions found' \}"`
    */
   empty?: {
@@ -168,7 +168,7 @@ const {
   loading = false,
   disablePerPage = false,
   rangesThreshold = 500,
-  empty = { label: 'No item found' },
+  empty = undefined,
   error = '',
   errorTitle = '',
   retryText = '',

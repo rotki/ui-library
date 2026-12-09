@@ -3,8 +3,7 @@ import { get, set } from '@vueuse/shared';
 import { computed, type ComputedRef, type Ref, ref, shallowReadonly } from 'vue';
 import { dayjs } from '@/components/date-time-picker/dayjs-setup';
 import { resolveBound } from '@/components/date-time-picker/segment-utils';
-import { useRuiI8n } from '@/composables/use-rui-i18n';
-import { RUI_I18N_KEYS } from '@/i18n/keys';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 
 interface DateBoundsOptions {
   minDate: Date | number | undefined;
@@ -39,7 +38,7 @@ export function useDateBounds({
   minDate,
   now,
 }: DateBoundsOptions): DateBoundsReturn {
-  const { t } = useRuiI8n();
+  const { t } = useRuiI18n();
 
   const internalErrorMessages = ref<string[]>([]);
 
@@ -73,18 +72,16 @@ export function useDateBounds({
 
     if (min && date.isBefore(min)) {
       const formatted = formatBound(min);
-      const errorMessage = t(RUI_I18N_KEYS.dateTimePicker.dateBeforeMin, {
-        date: formatted,
-      }, `Date cannot be before ${formatted}`);
+      const errorMessage = t('rui.date_time_picker.date_before_min', { date: formatted });
       set(internalErrorMessages, [...get(internalErrorMessages), errorMessage]);
       return false;
     }
 
     if (max && date.isAfter(max)) {
       const formatted = formatBound(max);
-      const nowError = t(RUI_I18N_KEYS.dateTimePicker.dateInFuture, 'The selected date cannot be in the future');
-      const maxError = t(RUI_I18N_KEYS.dateTimePicker.dateAfterMax, { date: formatted }, `Date cannot be after ${formatted}`);
-      const errorMessage = maxDate === 'now' ? nowError : maxError;
+      const errorMessage = maxDate === 'now'
+        ? t('rui.date_time_picker.date_in_future')
+        : t('rui.date_time_picker.date_after_max', { date: formatted });
       set(internalErrorMessages, [...get(internalErrorMessages), errorMessage]);
       return false;
     }

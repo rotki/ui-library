@@ -2,6 +2,7 @@
 import { clamp, get, set } from '@vueuse/shared';
 import tinycolor from 'tinycolor2';
 import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { cn } from '@/utils/tv';
 import { colorBoardStyles } from './color-board-styles';
 import { type Color, useElementDrag } from './utils';
@@ -18,6 +19,8 @@ const { color } = defineProps<{
 const emit = defineEmits<{
   'update:board': [event: { saturation: number; brightness: number }];
 }>();
+
+const { t } = useRuiI18n();
 
 const wrapper = useTemplateRef<HTMLElement>('wrapper');
 
@@ -90,7 +93,7 @@ onMounted(() => {
   <div
     ref="wrapper"
     role="slider"
-    aria-label="Color saturation and brightness"
+    :aria-label="t('rui.color_picker.saturation')"
     :aria-valuetext="`Saturation ${Math.round(state.saturation * 100)}%, Brightness ${Math.round(state.brightness * 100)}%`"
     data-id="color-board"
     :class="colorBoardStyles({ class: cn($attrs.class) })"

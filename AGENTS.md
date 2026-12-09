@@ -105,6 +105,11 @@ Follow these in every change. Where existing code breaks one, leave it unless th
   instance.
 - **Theme tokens only.** No hex colors, arbitrary radii or shadows, or Tailwind palette colors in
   components. Change tokens in `src/theme/theme-css.ts`, then `generate-theme`.
+- **No hardcoded text.** Every text a component shows or announces (labels, `aria-label`s, tooltips,
+  placeholders, empty states, errors, live-region announcements) is a `rui.<component>.<name>` key in
+  `src/i18n/messages.ts` with its English default, read through `useRuiI18n().t(key, params)`. A text a
+  prop can replace stays `undefined` by default and resolves as `prop ?? t(key)`, so the consumer's
+  prop wins over the translation. Add the key to the README table. How-to in CONTRIBUTING.md.
 - **`between:` for dividers and gaps between children** (`between:border-t`), not `divide-*` or
   `space-*`, which select differently and break with hidden children.
 - **Boolean props default to `false`.** Opt-outs are named `disable-*`; `hide-*` hides a visible part;
@@ -118,7 +123,8 @@ Follow these in every change. Where existing code breaks one, leave it unless th
   wrong for this case.
 
 ESLint (`eslint.config.js` on top of `@rotki/eslint-config`) enforces the side-effect, `tv()` and token
-rules, and the prop-name rule except for `Omit<...>` and intersection props.
+rules, the prop-name rule except for `Omit<...>` and intersection props, and the text rule for literals in
+templates (`vue/no-bare-strings-in-template`); a text built in the script is caught only in review.
 
 ## Code conventions
 

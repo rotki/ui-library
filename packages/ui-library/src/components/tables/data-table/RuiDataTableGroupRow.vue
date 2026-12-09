@@ -8,6 +8,7 @@ import RuiTooltip from '@/components/overlays/tooltip/RuiTooltip.vue';
 import { useDataTableGrouping, useDataTableStyling } from '@/components/tables/data-table/context';
 import RuiExpandButton from '@/components/tables/RuiExpandButton.vue';
 import { GroupExpandButtonPosition } from '@/components/tables/table-props';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 
 const { row } = defineProps<{
   row: GroupHeader<T>;
@@ -22,6 +23,8 @@ defineSlots<{
   }) => any;
   'group.header.content'?: (props: { header: GroupHeader<T>; groupKey: string }) => any;
 }>();
+
+const { t } = useRuiI18n();
 
 const { classes, colspan, isMobile } = useDataTableStyling();
 
@@ -78,7 +81,7 @@ const groupParts = computed<{ key: string; label: string; value: string }[]>(() 
           <RuiExpandButton
             v-if="groupExpandButtonPosition === GroupExpandButtonPosition.start"
             class="-ml-1.5"
-            aria-label="Expand group"
+            :aria-label="t('rui.data_table.expand_group')"
             :expanded="isOpen"
             @click="onToggleExpandGroup(row.group, row.identifier)"
           />
@@ -111,7 +114,7 @@ const groupParts = computed<{ key: string; label: string; value: string }[]>(() 
               variant="text"
               icon
               data-id="group-copy-button"
-              aria-label="Copy group"
+              :aria-label="t('rui.data_table.copy_group')"
               @click="onCopyGroup(row)"
             >
               <RuiIcon
@@ -131,7 +134,7 @@ const groupParts = computed<{ key: string; label: string; value: string }[]>(() 
                 variant="text"
                 icon
                 data-id="group-ungroup-button"
-                aria-label="Ungroup"
+                :aria-label="t('rui.data_table.ungroup')"
                 @click="onUngroup()"
               >
                 <RuiIcon
@@ -140,12 +143,12 @@ const groupParts = computed<{ key: string; label: string; value: string }[]>(() 
                 />
               </RuiButton>
             </template>
-            Ungroup
+            {{ t('rui.data_table.ungroup') }}
           </RuiTooltip>
           <RuiExpandButton
             v-if="groupExpandButtonPosition === GroupExpandButtonPosition.end"
             class="-mr-1.5"
-            aria-label="Expand group"
+            :aria-label="t('rui.data_table.expand_group')"
             :expanded="isOpen"
             @click="onToggleExpandGroup(row.group, row.identifier)"
           />

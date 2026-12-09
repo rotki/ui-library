@@ -7,6 +7,7 @@ import RuiCheckbox from '@/components/forms/checkbox/RuiCheckbox.vue';
 import RuiIcon from '@/components/icons/RuiIcon.vue';
 import RuiProgress from '@/components/progress/RuiProgress.vue';
 import { getAlignClass, getColumnLabel, getSortButtonAlignClass, SortDirection, TableAlign } from '@/components/tables/table-props';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { tableHeadStyles } from './table-head-styles';
 
 /**
@@ -118,6 +119,8 @@ const emit = defineEmits<{
   'sort': [value: { key: TableRowKey<T>; direction?: SortDirection }];
 }>();
 
+const { t } = useRuiI18n();
+
 const headerPosition = computed<'default' | 'sticky' | 'fixed'>(() => {
   if (stickyHeader && stick)
     return 'fixed';
@@ -206,7 +209,7 @@ function getAriaSort(column: TableColumn<T>): 'ascending' | 'descending' | 'none
  * @returns Details or the column key
  */
 function getHiddenHeaderText(column: TableColumn<T>): string {
-  return column.key === 'expand' ? 'Details' : column.key.toString();
+  return column.key === 'expand' ? t('rui.data_table.details') : column.key.toString();
 }
 </script>
 
@@ -230,7 +233,7 @@ function getHiddenHeaderText(column: TableColumn<T>): string {
           :size="dense ? 'sm' : undefined"
           color="primary"
           data-id="table-toggle-check-all"
-          aria-label="Select all rows"
+          :aria-label="t('rui.data_table.select_all')"
           details="hidden"
           @update:model-value="onToggleAll($event)"
         />

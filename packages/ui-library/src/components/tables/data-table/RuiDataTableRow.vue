@@ -9,6 +9,7 @@ import RuiDataTableAppendRow from '@/components/tables/data-table/RuiDataTableAp
 import RuiDataTableCell from '@/components/tables/data-table/RuiDataTableCell.vue';
 import RuiDataTableExpandedRow from '@/components/tables/data-table/RuiDataTableExpandedRow.vue';
 import RuiExpandButton from '@/components/tables/RuiExpandButton.vue';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 
 const {
   row,
@@ -24,6 +25,8 @@ const slots = defineSlots<Partial<
     'row-append'?: (props: { row: T; index: number }) => any;
   }
 >>();
+
+const { t } = useRuiI18n();
 
 const { classes, dense, isMobile } = useDataTableStyling();
 const { cellValue, columns, itemSlotKeys } = useDataTableColumns<T>();
@@ -210,7 +213,7 @@ const mobileCardClass = computed<string>(() => {
         v-if="selectedData"
         data-id="table-toggle-check"
         :data-index="index"
-        aria-label="Select row"
+        :aria-label="t('rui.data_table.select_row')"
         :model-value="selected"
         :disabled="disabled"
         :size="dense ? 'sm' : undefined"
@@ -259,7 +262,7 @@ const mobileCardClass = computed<string>(() => {
       <RuiCheckbox
         data-id="table-toggle-check"
         :data-index="index"
-        aria-label="Select row"
+        :aria-label="t('rui.data_table.select_row')"
         :model-value="selected"
         :disabled="disabled"
         :size="dense ? 'sm' : undefined"

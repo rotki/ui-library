@@ -5,6 +5,7 @@ import RuiButton from '@/components/buttons/button/RuiButton.vue';
 import RuiIcon from '@/components/icons/RuiIcon.vue';
 import RuiProgress from '@/components/progress/RuiProgress.vue';
 import { FooterStepperVariant } from '@/components/steppers/footer-stepper-variant';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { footerStepperStyles } from './footer-stepper-styles';
 
 export interface Props {
@@ -26,6 +27,8 @@ const {
   arrowButtons = false,
   hideButtons = false,
 } = defineProps<Props & /* @vue-ignore */ Omit<HTMLAttributes, keyof Props>>();
+
+const { t } = useRuiI18n();
 
 function onChange(delta: number): void {
   set(modelValue, get(modelValue) + delta);
@@ -49,7 +52,7 @@ function onClick(index: number): void {
 <template>
   <div
     role="navigation"
-    aria-label="Step navigation"
+    :aria-label="t('rui.footer_stepper.label')"
     class="flex items-center justify-between gap-x-4 transition-all duration-150"
     :data-variant="variantProp"
   >
@@ -70,7 +73,7 @@ function onClick(index: number): void {
       <RuiButton
         v-if="!hideButtons"
         data-id="prev"
-        :aria-label="arrowButtons ? 'Previous' : undefined"
+        :aria-label="arrowButtons ? t('rui.footer_stepper.previous') : undefined"
         :disabled="modelValue <= 1"
         :icon="arrowButtons"
         :size="arrowButtons ? 'sm' : undefined"
@@ -84,7 +87,7 @@ function onClick(index: number): void {
         >
           <RuiIcon name="lu-chevron-left" />
         </template>
-        <span v-if="!arrowButtons">Back</span>
+        <span v-if="!arrowButtons">{{ t('rui.footer_stepper.back') }}</span>
         <RuiIcon
           v-else
           name="lu-chevron-left"
@@ -106,7 +109,7 @@ function onClick(index: number): void {
           v-for="i in pages"
           :key="i"
           type="button"
-          :aria-label="`Step ${i}`"
+          :aria-label="t('rui.footer_stepper.step', { step: i })"
           :aria-current="modelValue === i ? 'step' : undefined"
           :class="footerStepperStyles.bullet({ active: modelValue === i })"
           @click="onClick(i)"
@@ -121,7 +124,7 @@ function onClick(index: number): void {
       <RuiButton
         v-if="!hideButtons"
         data-id="next"
-        :aria-label="arrowButtons ? 'Next' : undefined"
+        :aria-label="arrowButtons ? t('rui.footer_stepper.next') : undefined"
         :disabled="modelValue >= pages"
         :icon="arrowButtons"
         :size="arrowButtons ? 'sm' : undefined"
@@ -129,7 +132,7 @@ function onClick(index: number): void {
         :color="arrowButtons ? undefined : 'primary'"
         @click="onNext()"
       >
-        <span v-if="!arrowButtons">Next</span>
+        <span v-if="!arrowButtons">{{ t('rui.footer_stepper.next') }}</span>
         <RuiIcon
           v-else
           name="lu-chevron-right"

@@ -1,9 +1,16 @@
 <script lang="ts" setup>
+import { computed } from 'vue';
 import { useDataTableStyling } from '@/components/tables/data-table/context';
 import RuiTableEmptyState from '@/components/tables/RuiTableEmptyState.vue';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 
-defineProps<{
-  empty: { label?: string; description?: string };
+interface EmptyContent {
+  label?: string;
+  description?: string;
+}
+
+const { empty } = defineProps<{
+  empty?: EmptyContent;
 }>();
 
 defineSlots<{
@@ -11,7 +18,12 @@ defineSlots<{
   'empty-description'?: () => any;
 }>();
 
+const { t } = useRuiI18n();
+
 const { classes, colspan } = useDataTableStyling();
+
+// the table's own text applies only when the caller passed no `empty` at all
+const content = computed<EmptyContent>(() => empty ?? { label: t('rui.data_table.empty') });
 </script>
 
 <template>
@@ -34,8 +46,8 @@ const { classes, colspan } = useDataTableStyling();
       >
         <slot name="no-data">
           <RuiTableEmptyState
-            :label="empty.label"
-            :description="empty.description"
+            :label="content.label"
+            :description="content.description"
           >
             <template
               v-if="$slots['empty-description']"

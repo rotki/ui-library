@@ -4,6 +4,7 @@ import { computed, ref } from 'vue';
 import RuiButton from '@/components/buttons/button/RuiButton.vue';
 import { type MonthYearSelection, useCalendarState } from '@/components/calendar/state';
 import RuiIcon from '@/components/icons/RuiIcon.vue';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import RuiCalendarMenu from './RuiCalendarMenu.vue';
 
 defineOptions({
@@ -24,6 +25,8 @@ const emit = defineEmits<{
   'next-month': [];
   'select-month': [MonthYearSelection];
 }>();
+
+const { t } = useRuiI18n();
 
 const anchorEl = ref<HTMLElement>();
 
@@ -66,7 +69,7 @@ function handleDateSelection(selection: MonthYearSelection): void {
       icon
       size="sm"
       data-id="nav-prev"
-      aria-label="Previous month"
+      :aria-label="t('rui.calendar.previous_month')"
       :disabled="!canGoToPrev"
       variant="text"
       @click.stop="emit('prev-month')"
@@ -110,7 +113,7 @@ function handleDateSelection(selection: MonthYearSelection): void {
       icon
       size="sm"
       data-id="nav-next"
-      aria-label="Next month"
+      :aria-label="t('rui.calendar.next_month')"
       :disabled="!canGoToNext"
       @click.stop="emit('next-month')"
     >

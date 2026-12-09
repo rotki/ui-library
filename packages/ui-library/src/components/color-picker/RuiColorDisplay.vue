@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useClipboard } from '@vueuse/core';
 import RuiTooltip from '@/components/overlays/tooltip/RuiTooltip.vue';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 
 defineOptions({
   name: 'RuiColorDisplay',
@@ -10,6 +11,8 @@ defineOptions({
 const { color } = defineProps<{
   color: string;
 }>();
+
+const { t } = useRuiI18n();
 
 const { copy, copied } = useClipboard({ source: () => color });
 </script>
@@ -30,13 +33,13 @@ const { copy, copied } = useClipboard({ source: () => color });
       />
     </template>
     <div :class="{ 'h-0 overflow-hidden': copied }">
-      Click to copy
+      {{ t('rui.color_picker.click_to_copy') }}
     </div>
     <div
       v-if="copied"
       class="text-rui-success"
     >
-      COPIED!
+      {{ t('rui.color_picker.copied') }}
     </div>
   </RuiTooltip>
 </template>

@@ -3,6 +3,7 @@ import type { TablePaginationData } from '@/components/tables/use-pagination-nav
 import { describe, expect, it } from 'vitest';
 import RuiTablePagination from '@/components/tables/RuiTablePagination.vue';
 import { createTableDefaults, TableSymbol } from '@/composables/defaults/table';
+import { RUI_I18N_INJECTION_KEY, type RuiI18nProvider } from '@/composables/use-rui-i18n';
 import { createMounter, type MountedWrapper } from '~/tests/helpers/mount-component';
 
 const mountPagination = createMounter(RuiTablePagination, () => ({
@@ -206,5 +207,29 @@ describe('components/tables/RuiTablePagination.vue', () => {
     expect(wrapper.find('[data-id="table-pagination-prev"]').attributes('disabled')).toBeDefined();
     expect(wrapper.find('[data-id="table-pagination-next"]').attributes('disabled')).toBeDefined();
     expect(wrapper.find('[data-id="table-pagination-last"]').attributes('disabled')).toBeDefined();
+  });
+
+  it('takes its texts and button names from the app translations', () => {
+    const messages: Record<string, string> = {
+      'rui.table_pagination.next_page': 'Nächste Seite',
+      'rui.table_pagination.of_total': 'von {total}',
+      'rui.table_pagination.rows_per_page': 'Zeilen pro Seite:',
+    };
+    const translator: RuiI18nProvider = {
+      t: (key: string, params?: Record<string, unknown>): string =>
+        (messages[key] ?? key).replace(/\{(\w+)\}/g, (_, name: string) => String(params?.[name] ?? '')),
+      te: (key: string): boolean => key in messages,
+    };
+
+    wrapper = createWrapper(
+      { page: 1, total: 50, limit: 10 },
+      { global: { provide: { [RUI_I18N_INJECTION_KEY]: translator } } },
+    );
+
+    expect(wrapper.find('[data-id="table-pagination-limit-section"]').text()).toContain('Zeilen pro Seite:');
+    expect(wrapper.find('[data-id="table-pagination-ranges-section"]').text()).toContain('von 50');
+    expect(wrapper.find('[data-id="table-pagination-next"]').attributes('aria-label')).toBe('Nächste Seite');
+    // a key the app leaves out keeps its English default
+    expect(wrapper.find('[data-id="table-pagination-prev"]').attributes('aria-label')).toBe('Previous page');
   });
 });

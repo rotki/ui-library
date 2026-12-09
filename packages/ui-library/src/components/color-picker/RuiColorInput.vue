@@ -3,10 +3,11 @@ import type { Color, ColorFormat } from './utils';
 import { useDebounceFn } from '@vueuse/core';
 import { clamp, get, set } from '@vueuse/shared';
 import tinycolor from 'tinycolor2';
-import { reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import RuiTextField from '@/components/forms/text-field/RuiTextField.vue';
 import RuiTab from '@/components/tabs/tab/RuiTab.vue';
 import RuiTabs from '@/components/tabs/tabs/RuiTabs.vue';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 
 defineOptions({
   name: 'RuiColorInput',
@@ -18,7 +19,14 @@ const modelValue = defineModel<Color>({ required: true });
 const MAX_RGB = 255;
 const VALID_HEX_LENGTHS = [3, 4, 6];
 const DEFAULT_HEX = '000000';
-const RGB_CHANNELS = ['Red', 'Green', 'Blue'];
+
+const { t } = useRuiI18n();
+
+const rgbChannels = computed<string[]>(() => [
+  t('rui.color_picker.red'),
+  t('rui.color_picker.green'),
+  t('rui.color_picker.blue'),
+]);
 
 const inputType = ref<ColorFormat>('hex');
 const state = reactive({
@@ -109,10 +117,10 @@ watch(
       @update:model-value="onInputTypeChange($event)"
     >
       <RuiTab value="hex">
-        Hex
+        {{ t('rui.color_picker.hex') }}
       </RuiTab>
       <RuiTab value="rgb">
-        RGB
+        {{ t('rui.color_picker.rgb') }}
       </RuiTab>
     </RuiTabs>
     <RuiTextField
@@ -121,7 +129,7 @@ watch(
       class="w-full [&_input]:uppercase"
       maxlength="6"
       color="primary"
-      aria-label="Hex color"
+      :aria-label="t('rui.color_picker.hex_color')"
       dense
       details="hidden"
       @update:model-value="onInputChange(inputType, $event)"
@@ -142,7 +150,7 @@ watch(
         class="[&_input]:text-center w-full"
         maxlength="3"
         color="primary"
-        :aria-label="RGB_CHANNELS[i]"
+        :aria-label="rgbChannels[i]"
         dense
         details="hidden"
         @update:model-value="onInputChange(inputType, $event, i)"

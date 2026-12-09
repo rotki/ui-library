@@ -12,6 +12,7 @@ import RuiFormTextDetail from '@/components/helpers/RuiFormTextDetail.vue';
 import RuiIcon from '@/components/icons/RuiIcon.vue';
 import { type LabelPlacement, useLabelPlacement } from '@/composables/defaults/field';
 import { useTimeoutManager } from '@/composables/timeout-manager';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { type FormDetails, useFormDetails, useFormTextDetail } from '@/utils/form-text-detail';
 import { getNonRootAttrs, getRootAttrs } from '@/utils/helpers';
 
@@ -79,6 +80,8 @@ defineSlots<{
   /** Rich hint content under the field, in place of the `hint` text; error and success messages still take precedence. */
   hint?: () => any;
 }>();
+
+const { t } = useRuiI18n();
 
 const isHovered = ref<boolean>(false);
 const showClearButton = ref<boolean>(false);
@@ -226,7 +229,7 @@ defineExpose({
           type="button"
           icon
           data-id="clear-btn"
-          aria-label="Clear"
+          :aria-label="t('rui.field.clear')"
           tabindex="-1"
           @click.stop="clearIconClicked()"
         >

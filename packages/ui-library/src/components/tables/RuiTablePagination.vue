@@ -7,6 +7,7 @@ import RuiTextField from '@/components/forms/text-field/RuiTextField.vue';
 import RuiIcon from '@/components/icons/RuiIcon.vue';
 import { type TablePaginationData, usePaginationNavigation } from '@/components/tables/use-pagination-navigation';
 import { useTable } from '@/composables/defaults/table';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { paginationStyles } from './table-pagination-styles';
 
 export type { TablePaginationData };
@@ -40,6 +41,8 @@ const {
 } = defineProps<Props & /* @vue-ignore */ Omit<HTMLAttributes, keyof Props>>();
 
 const ui = computed<ReturnType<typeof paginationStyles>>(() => paginationStyles({ dense, mobile }));
+
+const { t } = useRuiI18n();
 
 const tableDefaults = useTable();
 
@@ -108,7 +111,7 @@ const rangesId = useId();
         :for="limitId"
         :class="ui.sectionLabel()"
       >
-        Rows per page:
+        {{ t('rui.table_pagination.rows_per_page') }}
       </label>
       <RuiMenuSelect
         :id="limitId"
@@ -133,7 +136,7 @@ const rangesId = useId();
         :for="rangesId"
         :class="ui.sectionLabel({ class: useInputJump ? undefined : 'sr-only' })"
       >
-        Page
+        {{ t('rui.table_pagination.page') }}
       </label>
       <RuiTextField
         v-if="useInputJump"
@@ -180,7 +183,7 @@ const rangesId = useId();
         :disabled="!hasPrev || loading"
         variant="text"
         icon
-        aria-label="First page"
+        :aria-label="t('rui.table_pagination.first_page')"
         data-id="table-pagination-first"
         @click="onFirst()"
       >
@@ -191,7 +194,7 @@ const rangesId = useId();
         :disabled="!hasPrev || loading"
         variant="text"
         icon
-        aria-label="Previous page"
+        :aria-label="t('rui.table_pagination.previous_page')"
         data-id="table-pagination-prev"
         @click="onPrev()"
       >
@@ -202,7 +205,7 @@ const rangesId = useId();
         :disabled="!hasNext || loading"
         variant="text"
         icon
-        aria-label="Next page"
+        :aria-label="t('rui.table_pagination.next_page')"
         data-id="table-pagination-next"
         @click="onNext()"
       >
@@ -214,7 +217,7 @@ const rangesId = useId();
         :disabled="!hasNext || loading"
         variant="text"
         icon
-        aria-label="Last page"
+        :aria-label="t('rui.table_pagination.last_page')"
         data-id="table-pagination-last"
         @click="onLast()"
       >

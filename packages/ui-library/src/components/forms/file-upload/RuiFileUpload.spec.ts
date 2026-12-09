@@ -2,7 +2,6 @@ import { type ComponentMountingOptions, mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import RuiFileUpload from '@/components/forms/file-upload/RuiFileUpload.vue';
 import { RUI_I18N_INJECTION_KEY, type RuiI18nProvider } from '@/composables/use-rui-i18n';
-import { RUI_I18N_KEYS } from '@/i18n/keys';
 import { createMounter, type MountedWrapper } from '~/tests/helpers/mount-component';
 
 const createWrapper = createMounter(RuiFileUpload, {
@@ -107,6 +106,27 @@ describe('components/forms/file-upload/RuiFileUpload.vue', () => {
     expect(wrapper.emitted('error')?.[0]?.[0]).toMatch(/maximum size/i);
   });
 
+  describe('error-detail', () => {
+    it('carries the code and parameters of each rejection beside its message', async () => {
+      wrapper = createWrapper({ props: { modelValue: undefined, accept: '.csv', maxSize: 5, multiple: false } });
+
+      await emitChange(wrapper, [makeFile('a.csv'), makeFile('b.csv')]);
+      await emitChange(wrapper, [makeFile('a.txt')]);
+      await emitChange(wrapper, [makeFile('big.csv', { size: 100 })]);
+
+      expect(wrapper.emitted('error-detail')?.map(([detail]) => detail)).toEqual([
+        { code: 'too_many', message: 'Only one file can be uploaded', params: {} },
+        { code: 'wrong_type', message: 'Only .csv files are allowed', params: { accept: '.csv' } },
+        { code: 'too_large', message: 'big.csv exceeds the maximum size of 5 B', params: { name: 'big.csv', size: '5 B' } },
+      ]);
+      expect(wrapper.emitted('error')?.map(([message]) => message)).toEqual([
+        'Only one file can be uploaded',
+        'Only .csv files are allowed',
+        'big.csv exceeds the maximum size of 5 B',
+      ]);
+    });
+  });
+
   it('renders external errorMessages without internal validation', () => {
     wrapper = createWrapper({
       props: { modelValue: undefined, errorMessages: ['external problem'] },
@@ -176,9 +196,9 @@ describe('components/forms/file-upload/RuiFileUpload.vue', () => {
 
   describe('with an app translator', () => {
     const messages: Record<string, string> = {
-      [RUI_I18N_KEYS.fileUpload.clickToUpload]: 'datei wählen',
-      [RUI_I18N_KEYS.fileUpload.dropPrefix]: 'Ziehen oder',
-      [RUI_I18N_KEYS.fileUpload.wrongType]: 'Nur {accept}',
+      'rui.file_upload.click_to_upload': 'datei wählen',
+      'rui.file_upload.drop_prefix': 'Ziehen oder',
+      'rui.file_upload.wrong_type': 'Nur {accept}',
     };
 
     const translator: RuiI18nProvider = {
@@ -204,6 +224,7 @@ describe('components/forms/file-upload/RuiFileUpload.vue', () => {
       wrapper = createTranslatedWrapper({ props: { modelValue: undefined, accept: '.csv' } });
       await emitChange(wrapper, [makeFile('a.txt', { type: 'text/plain' })]);
       expect(wrapper.emitted('error')?.[0]?.[0]).toBe('Nur .csv');
+      expect(wrapper.emitted('error-detail')?.[0]?.[0]).toEqual({ code: 'wrong_type', message: 'Nur .csv', params: { accept: '.csv' } });
     });
 
     it('keeps an explicit text prop over the translation', () => {

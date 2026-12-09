@@ -7,6 +7,7 @@ import RuiColorBoard from '@/components/color-picker/RuiColorBoard.vue';
 import RuiColorDisplay from '@/components/color-picker/RuiColorDisplay.vue';
 import RuiColorHue from '@/components/color-picker/RuiColorHue.vue';
 import RuiColorInput from '@/components/color-picker/RuiColorInput.vue';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { cn } from '@/utils/tv';
 import { colorPickerStyles } from './color-picker-styles';
 import { Color } from './utils';
@@ -20,6 +21,8 @@ const modelValue = defineModel<string>({ default: '' });
 
 // eslint-disable-next-line @stylistic/type-generic-spacing -- its fix deletes the comment, which keeps the attributes out of the runtime props
 defineProps</* @vue-ignore */ HTMLAttributes>();
+
+const { t } = useRuiI18n();
 
 const state = reactive({
   color: new Color(get(modelValue)),
@@ -56,7 +59,7 @@ watch(
 <template>
   <div
     role="application"
-    aria-label="Color picker"
+    :aria-label="t('rui.color_picker.label')"
     data-id="color-picker"
     :class="colorPickerStyles({ class: cn($attrs.class) })"
     v-bind="{ ...$attrs, class: undefined }"

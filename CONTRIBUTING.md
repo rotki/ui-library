@@ -123,6 +123,32 @@ turn into `lu-music2`. Add the old name to `LEGACY_ALIAS_NAMES` in `scripts/gene
 it now points to (look the alias up in `node_modules/lucide/dist/esm/lucide.mjs`). Remove a name from
 `published-icons.json` only in a breaking release.
 
+## Texts and translations
+
+Components show no literal text: an app translates every one through the i18n plugin it installs
+(`createRuiI8nPlugin`), and one it does not translate shows its English default. The library ships only
+those English defaults, never translations: the consumers own their locales. To add a text:
+
+1. Add a key and its English default to `ruiDefaultMessages` in `packages/ui-library/src/i18n/messages.ts`,
+   named `rui.<component>.<name>` in snake case and kept sorted. Write parameters as `{name}`; they are typed
+   from the text, so `t('rui.file_upload.too_large')` without `{ name, size }` fails the typecheck. A
+   parameter value is already formatted (`formatInteger(total)`, not `total`).
+2. Read it in the component with `const { t } = useRuiI18n();` and `t('rui.<component>.<name>', params)`,
+   in the template or a `computed`, so it follows a locale change.
+3. When a prop can replace the text, give the prop no default and resolve it as `prop ?? t(key)` in a
+   `computed` named `resolved<Prop>`. A consumer who passes the prop keeps their text over the translation,
+   and an empty string still hides it.
+4. Add the key to the table in `packages/ui-library/README.md`; a unit test fails when the table and
+   `ruiDefaultMessages` differ.
+
+`vue/no-bare-strings-in-template` fails a literal in a template or in a `title`, `aria-*`, `placeholder`,
+`alt` or `label` attribute. It does not see a literal built in the script (`` `${count} sorts` ``), so look
+for those in review. Use a separate key per variant (`select_hour`, `select_minute`) instead of building a
+sentence from a code value, which a translator cannot reorder.
+
+Changing a key's English text is a visible change for apps that do not translate it; renaming or removing a
+key is a breaking change for apps that do.
+
 ## Commits and pull requests
 
 - Conventional commits, with the types `@commitlint/config-conventional` accepts: `type(scope): subject`,

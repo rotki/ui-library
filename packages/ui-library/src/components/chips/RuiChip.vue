@@ -6,6 +6,7 @@ import { get, objectOmit } from '@vueuse/shared';
 import { computed, type HTMLAttributes, type StyleValue, useTemplateRef } from 'vue';
 import { CHIP_CLOSE_ICON_SIZES, ChipSize, ChipVariant } from '@/components/chips/chip-props';
 import RuiIcon from '@/components/icons/RuiIcon.vue';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { cn } from '@/utils/tv';
 import { chipStyles } from './chip-styles';
 
@@ -62,6 +63,8 @@ const slots = defineSlots<{
   prepend?: () => any;
   default?: () => any;
 }>();
+
+const { t } = useRuiI18n();
 
 const root = useTemplateRef<HTMLDivElement>('root');
 
@@ -138,7 +141,7 @@ function onKeydown(e: KeyboardEvent): void {
       :class="ui.close()"
       :disabled="disabled"
       type="button"
-      aria-label="Remove"
+      :aria-label="t('rui.chip.remove')"
       :tabindex="closeUnfocusable ? -1 : undefined"
       @click.stop="emit('click:close')"
     >

@@ -9,6 +9,7 @@ import {
 import RuiIcon from '@/components/icons/RuiIcon.vue';
 import RuiMenu from '@/components/overlays/menu/RuiMenu.vue';
 import { type FloatingOptions, Placement } from '@/composables/floating';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import RuiButton from '../buttons/button/RuiButton.vue';
 import { cellButtonStyles } from './calendar-menu-styles';
 
@@ -28,6 +29,8 @@ const { viewMonth, viewYear } = defineProps<{
 const emit = defineEmits<{
   select: [MonthYearSelection];
 }>();
+
+const { t } = useRuiI18n();
 
 const MENU_OPTIONS: FloatingOptions = { placement: Placement.bottomStart };
 
@@ -226,7 +229,7 @@ watch(
           type="button"
           icon
           size="sm"
-          aria-label="Previous"
+          :aria-label="t('rui.calendar.previous')"
           :disabled="!get(canGoToPrev)"
           variant="text"
           @click.stop="handlePrev()"
@@ -246,7 +249,7 @@ watch(
           type="button"
           icon
           size="sm"
-          aria-label="Next"
+          :aria-label="t('rui.calendar.next')"
           :disabled="!get(canGoToNext)"
           variant="text"
           @click.stop="handleNext()"

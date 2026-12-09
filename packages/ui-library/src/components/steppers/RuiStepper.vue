@@ -5,6 +5,7 @@ import { computed, type HTMLAttributes, nextTick, useTemplateRef, watch } from '
 import RuiProgress from '@/components/progress/RuiProgress.vue';
 import RuiStepperIcon from '@/components/steppers/RuiStepperIcon.vue';
 import { useKeyboardScroll } from '@/composables/keyboard-scroll';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { StepperOrientation, StepperState, type StepperStep } from '@/types/stepper';
 import { cn } from '@/utils/tv';
 import { stepperStyles } from './stepper-styles';
@@ -43,6 +44,8 @@ const {
 defineSlots<{
   icon?: (props: { state: StepperState | undefined; index: number }) => any;
 }>();
+
+const { t } = useRuiI18n();
 
 const wrapperRef = useTemplateRef<HTMLDivElement>('wrapperRef');
 const scrollTabindex = useKeyboardScroll(wrapperRef);
@@ -111,7 +114,7 @@ watch(() => step, () => {
     ref="wrapperRef"
     :tabindex="scrollTabindex"
     role="list"
-    aria-label="Progress steps"
+    :aria-label="t('rui.stepper.label')"
     :class="ui.root({ class: cn([classNames?.root, $attrs.class]) })"
     v-bind="{ ...$attrs, class: undefined }"
     :data-orientation="orientation"
