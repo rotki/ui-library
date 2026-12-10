@@ -11,6 +11,7 @@ export default defineConfig({
     VueRouter({
       routesFolder: 'src/pages',
       dts: 'src/route-map.d.ts',
+      caseSensitive: false,
     }),
     tailwindcss(),
     vue(),

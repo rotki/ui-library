@@ -2,6 +2,7 @@
   "name": "example",
   "version": "3.5.1",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "vite --open",
     "build": "pnpm typecheck && pnpm build:app",

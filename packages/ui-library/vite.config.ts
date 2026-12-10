@@ -46,8 +46,8 @@ const declaredDeps: string[] = [
 export default defineConfig({
   resolve: {
     alias: {
-      '@': resolve(__dirname, 'src'),
-      '~': resolve(__dirname),
+      '@': resolve(import.meta.dirname, 'src'),
+      '~': resolve(import.meta.dirname),
     },
   },
   plugins: [
@@ -61,10 +61,10 @@ export default defineConfig({
     sourcemap: true,
     lib: {
       entry: {
-        'index': resolve(__dirname, 'src/index.ts'),
-        'components/index': resolve(__dirname, 'src/components/index.ts'),
-        'composables/index': resolve(__dirname, 'src/composables/index.ts'),
-        'vite-plugin/index': resolve(__dirname, 'src/vite-plugin/index.ts'),
+        'index': resolve(import.meta.dirname, 'src/index.ts'),
+        'components/index': resolve(import.meta.dirname, 'src/components/index.ts'),
+        'composables/index': resolve(import.meta.dirname, 'src/composables/index.ts'),
+        'vite-plugin/index': resolve(import.meta.dirname, 'src/vite-plugin/index.ts'),
       },
       formats: ['es'],
       cssFileName: 'style',
