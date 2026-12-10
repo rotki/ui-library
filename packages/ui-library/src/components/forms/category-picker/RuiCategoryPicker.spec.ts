@@ -53,6 +53,15 @@ describe('components/forms/category-picker/RuiCategoryPicker.vue', () => {
     expect(queryByDataId('detail', dialog)).toBeTruthy();
   });
 
+  it('opens as a bottom sheet named by the default label below the mobile breakpoint (2xl, above happy-dom\'s 1024px window)', async () => {
+    wrapper = mountPicker({ label: undefined, mobileBreakpoint: '2xl' });
+
+    await openPicker(wrapper);
+    const dialog = document.body.querySelector('[role=dialog]');
+    assertExists(dialog);
+    expect(dialog.getAttribute('aria-label')).toBe('Select');
+  });
+
   it('keeps its own popup ARIA on the trigger instead of the menu defaults', async () => {
     wrapper = mountPicker();
     const activator = wrapper.find('[data-id=activator]');

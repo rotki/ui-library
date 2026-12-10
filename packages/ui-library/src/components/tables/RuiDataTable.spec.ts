@@ -1002,6 +1002,25 @@ describe('components/tables/RuiDataTable.vue', () => {
       expect(onUpdateGroup).toHaveBeenCalledWith(undefined);
       expect(onUpdateCollapsed).toHaveBeenCalledWith([]);
     });
+
+    it('should name the ungroup button and show its tooltip on hover', async () => {
+      vi.useFakeTimers();
+      wrapper = createWrapper({
+        props: { collapsed: [], cols: columns, group: 'title', rowAttr: 'id', rows: data },
+      });
+
+      const ungroupButton = wrapper.find('tr[data-id="row-group"] [data-id="group-ungroup-button"]');
+      expect(ungroupButton.attributes('aria-label')).toBe('Ungroup');
+
+      try {
+        await ungroupButton.trigger('mouseover');
+        await vi.runAllTimersAsync();
+        expect(document.body.querySelector('[role=tooltip]')?.textContent).toContain('Ungroup');
+      }
+      finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   describe('global settings', () => {

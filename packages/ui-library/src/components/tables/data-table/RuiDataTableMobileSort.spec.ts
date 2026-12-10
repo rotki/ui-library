@@ -53,6 +53,11 @@ describe('components/tables/data-table/RuiDataTableMobileSort.vue', () => {
     expect(wrapper.find('[data-id=table-mobile-sort-activator]').text()).toContain('Full name');
   });
 
+  it('should label the activator with the count when several columns are sorted', () => {
+    wrapper = createWrapper({ props: { columns, sortedMap: { ...sortedMapFor('name'), ...sortedMapFor('title', 'desc') } } });
+    expect(wrapper.find('[data-id=table-mobile-sort-activator]').text()).toContain('2 sorts');
+  });
+
   it('should render one menu option per sortable column only', async () => {
     wrapper = createWrapper({ props: { columns, sortedMap: sortedMapFor('name') } });
 
