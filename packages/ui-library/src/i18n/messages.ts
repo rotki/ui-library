@@ -8,6 +8,7 @@
  */
 export const ruiDefaultMessages = {
   'rui.auto_complete.chip_selected': '{text}, press Backspace to remove',
+  'rui.avatar_group.more': '+{count} more',
   'rui.calendar.next': 'Next',
   'rui.calendar.next_month': 'Next month',
   'rui.calendar.previous': 'Previous',
@@ -27,6 +28,7 @@ export const ruiDefaultMessages = {
   'rui.color_picker.red': 'Red',
   'rui.color_picker.rgb': 'RGB',
   'rui.color_picker.saturation': 'Color saturation and brightness',
+  'rui.color_picker.saturation_value': 'Saturation {saturation}%, Brightness {brightness}%',
   'rui.data_table.copy_group': 'Copy group',
   'rui.data_table.details': 'Details',
   'rui.data_table.empty': 'No item found',
@@ -78,8 +80,12 @@ export const ruiDefaultMessages = {
   'rui.tabs.scroll_back': 'Scroll tabs back',
   'rui.tabs.scroll_forward': 'Scroll tabs forward',
   'rui.time_picker.am': 'AM',
+  'rui.time_picker.hours': '{value} hours',
   'rui.time_picker.label': 'Time picker',
+  'rui.time_picker.milliseconds': '{value} milliseconds',
+  'rui.time_picker.minutes': '{value} minutes',
   'rui.time_picker.pm': 'PM',
+  'rui.time_picker.seconds': '{value} seconds',
   'rui.time_picker.select_hour': 'Select hour',
   'rui.time_picker.select_millisecond': 'Select millisecond',
   'rui.time_picker.select_minute': 'Select minute',

@@ -142,8 +142,8 @@ those English defaults, never translations: the consumers own their locales. To 
    `ruiDefaultMessages` differ.
 
 `vue/no-bare-strings-in-template` fails a literal in a template or in a `title`, `aria-*`, `placeholder`,
-`alt` or `label` attribute. It does not see a literal built in the script (`` `${count} sorts` ``), so look
-for those in review. Use a separate key per variant (`select_hour`, `select_minute`) instead of building a
+`alt` or `label` attribute, and a `vue/no-restricted-syntax` selector fails text in the binding of one
+(``:alt="`+${count} more`"``). Neither sees a literal built in the script, so look for those in review. Use a separate key per variant (`select_hour`, `select_minute`) instead of building a
 sentence from a code value, which a translator cannot reorder.
 
 Changing a key's English text is a visible change for apps that do not translate it; renaming or removing a

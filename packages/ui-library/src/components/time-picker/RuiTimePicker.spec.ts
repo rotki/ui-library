@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nextTick } from 'vue';
+import { RUI_I18N_INJECTION_KEY, type RuiI18nProvider } from '@/composables/use-rui-i18n';
 import { TimeAccuracy } from '@/consts/time-accuracy';
 import { assert } from '@/utils/assert';
 import { createMounter, type MountedWrapper } from '~/tests/helpers/mount-component';
@@ -18,6 +19,36 @@ describe('components/time-picker/RuiTimePicker.vue', () => {
     });
 
     expect(wrapper.exists()).toBeTruthy();
+  });
+
+  it('should name each digit selector with its value and unit', async () => {
+    wrapper = createWrapper({
+      props: {
+        accuracy: TimeAccuracy.MILLISECOND,
+        modelValue: new Date(2023, 0, 1, 14, 30, 5, 7),
+      },
+    });
+    await nextTick();
+
+    expect(wrapper.find('[data-id=minute]').attributes('aria-label')).toBe('30 minutes');
+    expect(wrapper.find('[data-id=second]').attributes('aria-label')).toBe('05 seconds');
+    expect(wrapper.find('[data-id=millisecond]').attributes('aria-label')).toBe('007 milliseconds');
+    expect(wrapper.find('[data-id=hour]').attributes('aria-label')).toMatch(/^\d{2} hours$/);
+  });
+
+  it('should take the digit selector names from the app translations', async () => {
+    const translator: RuiI18nProvider = {
+      t: (key: string, params?: Record<string, unknown>): string => `${String(params?.value)} Minuten`,
+      te: (key: string): boolean => key === 'rui.time_picker.minutes',
+    };
+
+    wrapper = createWrapper({
+      props: { modelValue: new Date(2023, 0, 1, 14, 30) },
+      global: { provide: { [RUI_I18N_INJECTION_KEY]: translator } },
+    });
+    await nextTick();
+
+    expect(wrapper.find('[data-id=minute]').attributes('aria-label')).toBe('30 Minuten');
   });
 
   it('should select hour and minute and emit update:model-value event with correct date', async () => {

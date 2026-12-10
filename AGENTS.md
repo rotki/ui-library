@@ -124,7 +124,7 @@ Follow these in every change. Where existing code breaks one, leave it unless th
 
 ESLint (`eslint.config.js` on top of `@rotki/eslint-config`) enforces the side-effect, `tv()` and token
 rules, the prop-name rule except for `Omit<...>` and intersection props, and the text rule for literals in
-templates (`vue/no-bare-strings-in-template`); a text built in the script is caught only in review.
+templates and their bindings; a text built in the script is caught only in review.
 
 ## Code conventions
 

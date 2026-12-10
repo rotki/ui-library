@@ -10,6 +10,7 @@ import {
   resolveAvatarSizePx,
 } from '@/components/avatars/avatar-props';
 import RuiAvatar from '@/components/avatars/RuiAvatar.vue';
+import { useRuiI18n } from '@/composables/use-rui-i18n';
 import { flattenVNodes } from '@/utils/vnodes';
 import { groupStyles } from './avatar-group-styles';
 
@@ -43,6 +44,8 @@ const slots = defineSlots<{
   default?: () => VNode[];
   surplus?: (props: { count: number }) => any;
 }>();
+
+const { t } = useRuiI18n();
 
 const resolvedSize = computed<AvatarSize | number>(() => size ?? 'md');
 
@@ -115,7 +118,7 @@ const ui = computed<ReturnType<typeof groupStyles>>(() => groupStyles({ variant 
         <RuiAvatar
           :size="resolvedSize"
           :variant="variant"
-          :alt="`+${surplusCount} more`"
+          :alt="t('rui.avatar_group.more', { count: surplusCount })"
           :style="{ width: `${avatarPx}px`, height: `${avatarPx}px` }"
         >
           <span :class="ui.surplus()">+{{ surplusCount }}</span>

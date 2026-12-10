@@ -43,6 +43,15 @@ const tokenRule = ['error', {
  */
 const testIdMessage = 'Keep data-id a literal and put the varying value in its own data attribute: data-id="chip" :data-index="index".';
 
+/** Template syntax no `.vue` file may use; the first three are the shared config's own. */
+const templateSyntax = ['DebuggerStatement', 'LabeledStatement', 'WithStatement', {
+  selector: 'VAttribute[directive=true][key.argument.name=/^data-(test)?id$/] :matches(TemplateLiteral[expressions.length>0], BinaryExpression[operator=\'+\'])',
+  message: testIdMessage,
+}];
+
+/** The attributes a person reads or hears. */
+const textAttributes = ['title', 'aria-label', 'aria-placeholder', 'aria-roledescription', 'aria-valuetext', 'placeholder', 'alt', 'label'];
+
 /** Syntax the package source must not use, shared by its `.ts` and `.vue` rules. */
 const packageSyntax = ['TSEnumDeclaration[const=true]', 'TSExportAssignment', {
   selector: 'ImportDeclaration[specifiers.length=0]:not([importKind=\'type\']):not([source.value=/\\.s?css$/])',
@@ -73,11 +82,7 @@ export default rotki({
   files: ['**/*.vue'],
   rules: {
     'vue/no-dupe-keys': 'error',
-    // the first three are the shared config's own
-    'vue/no-restricted-syntax': ['error', 'DebuggerStatement', 'LabeledStatement', 'WithStatement', {
-      selector: 'VAttribute[directive=true][key.argument.name=/^data-(test)?id$/] :matches(TemplateLiteral[expressions.length>0], BinaryExpression[operator=\'+\'])',
-      message: testIdMessage,
-    }],
+    'vue/no-restricted-syntax': ['error', ...templateSyntax],
   },
 }, {
   // the specs select by those literals: no data-id assembled from a prefix and a value
@@ -93,17 +98,21 @@ export default rotki({
   },
 }, {
   /*
-   * Every text a component shows or announces goes through `useRuiI18n`, keyed in src/i18n/messages.ts,
-   * so an app can translate it. Literal text in a template, or in an attribute a person reads or hears,
-   * fails here; a literal built in the script is caught only in review.
+   * Text a component shows or announces goes through `useRuiI18n`. Literal text in a template, or in
+   * an attribute a person reads or hears, fails here, as does text built in its binding (the
+   * bare-strings rule reads only static values). Text built in a script is caught only in review.
    */
   files: ['packages/ui-library/src/components/**/*.vue'],
   ignores: ['**/__test__/**', 'packages/ui-library/src/components/icons/IconBrowser.vue'],
   rules: {
     'vue/no-bare-strings-in-template': ['error', {
       attributes: {
-        '/.+/': ['title', 'aria-label', 'aria-placeholder', 'aria-roledescription', 'aria-valuetext', 'placeholder', 'alt', 'label'],
+        '/.+/': textAttributes,
       },
+    }],
+    'vue/no-restricted-syntax': ['error', ...templateSyntax, {
+      selector: `VAttribute[directive=true][key.argument.name=/^(${textAttributes.join('|')})$/] :matches(TemplateElement[value.raw=/[A-Za-z]{2,}/], Literal[value=/^(?!rui\\.)[^]*[A-Za-z]{2,}/])`,
+      message: 'Text a person reads or hears goes through t() with a rui.* key in src/i18n/messages.ts, not a literal in the binding.',
     }],
   },
 }, {

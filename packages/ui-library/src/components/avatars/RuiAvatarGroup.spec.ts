@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import RuiAvatar from '@/components/avatars/RuiAvatar.vue';
 import RuiAvatarGroup from '@/components/avatars/RuiAvatarGroup.vue';
+import { RUI_I18N_INJECTION_KEY, type RuiI18nProvider } from '@/composables/use-rui-i18n';
 import { createMounter, type MountedWrapper } from '~/tests/helpers/mount-component';
 
 const createWrapper = createMounter(RuiAvatarGroup, {
@@ -44,6 +45,22 @@ describe('components/avatars/RuiAvatarGroup.vue', () => {
     const surplus = wrapper.find('[data-id="avatar-group-surplus"]');
     expect(surplus.exists()).toBeTruthy();
     expect(surplus.text()).toBe('+2');
+    expect(surplus.findComponent(RuiAvatar).attributes('aria-label')).toBe('+2 more');
+  });
+
+  it('takes the surplus name from the app translations', () => {
+    const translator: RuiI18nProvider = {
+      t: (key: string, params?: Record<string, unknown>): string => `${String(params?.count)} weitere`,
+      te: (key: string): boolean => key === 'rui.avatar_group.more',
+    };
+
+    wrapper = createWrapper({
+      props: { max: 1 },
+      slots: { default: '<RuiAvatar text="AB" /><RuiAvatar text="CD" />' },
+      global: { provide: { [RUI_I18N_INJECTION_KEY]: translator } },
+    });
+
+    expect(wrapper.find('[data-id="avatar-group-surplus"]').findComponent(RuiAvatar).attributes('aria-label')).toBe('1 weitere');
   });
 
   it('uses total prop to override surplus count', () => {
