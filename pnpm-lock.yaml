@@ -315,8 +315,8 @@ catalogs:
       specifier: 11.0.3
       version: 11.0.3
     tailwind-variants:
-      specifier: 4.0.2
-      version: 4.0.2
+      specifier: 4.1.0
+      version: 4.1.0
     tailwindcss:
       specifier: 4.3.5
       version: 4.3.5
@@ -480,7 +480,7 @@ importers:
         version: 1.3.0
       tailwind-variants:
         specifier: 'catalog:'
-        version: 4.0.2
+        version: 4.1.0
       tinycolor2:
         specifier: 'catalog:'
         version: 1.6.0
@@ -4228,8 +4228,8 @@ packages:
       '@eslint/css':
         optional: true
 
-  tailwind-variants@4.0.2:
-    resolution: {integrity: sha512-sZvOFkfe5LlYG/crRX5IvP3oUHmJPu+7WmrLQFvF0kCRq51C+lurlzFMm/jURG/5keT7VOJ/it0N3jkzYux85w==}
+  tailwind-variants@4.1.0:
+    resolution: {integrity: sha512-oAYpaB3eFFpitkhcaVD+q9Q+evW2L2AHC6uNuIMHqa8WZGVi17OanN4j5d1l99fGDYBWq9LYg0ew/458XVXWlQ==}
     engines: {node: '>=16.9.x', pnpm: '>=7.x'}
 
   tailwindcss@4.3.5:
@@ -8613,7 +8613,7 @@ snapshots:
 
   tailwind-csstree@0.3.3: {}
 
-  tailwind-variants@4.0.2: {}
+  tailwind-variants@4.1.0: {}
 
   tailwindcss@4.3.5: {}
 
