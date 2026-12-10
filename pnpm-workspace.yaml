@@ -59,7 +59,7 @@ catalog:
   '@floating-ui/dom': 1.8.0
   '@fontsource-variable/geist-mono': 5.3.0
   '@fontsource-variable/inter': 5.3.0
-  '@playwright/test': 1.65.1
+  '@playwright/test': 1.65.2
   '@rotki/eslint-config': 8.5.0
   '@rotki/eslint-plugin': 1.10.1
   '@storybook/addon-a11y': 11.0.3
