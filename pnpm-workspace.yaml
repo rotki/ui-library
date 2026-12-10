@@ -73,11 +73,11 @@ catalog:
   '@tsconfig/node24': 24.0.6
   '@types/node': 24.19.2
   '@types/tinycolor2': 1.4.6
-  '@vitejs/plugin-vue': 6.0.11
-  '@vitest/browser': 5.1.1
-  '@vitest/browser-playwright': 5.1.1
-  '@vitest/coverage-v8': 5.1.1
-  '@vitest/ui': 5.1.1
+  '@vitejs/plugin-vue': 6.1.1
+  '@vitest/browser': 5.1.2
+  '@vitest/browser-playwright': 5.1.2
+  '@vitest/coverage-v8': 5.1.2
+  '@vitest/ui': 5.1.2
   '@vue/test-utils': 2.6.0
   '@vue/tsconfig': 0.9.1
   '@vueuse/core': 15.1.0
@@ -108,8 +108,8 @@ catalog:
   tsc-alias: 1.9.10
   tsx: 4.23.15
   typescript: 6.0.3
-  vite: 8.3.8
-  vitest: 5.1.1
+  vite: 8.4.1
+  vitest: 5.1.2
   vue: 3.5.47
   vue-component-meta: 3.4.1
   vue-i18n: 11.4.25
