@@ -53,10 +53,15 @@ const LEGACY_ALIAS_NAMES = [
   'lu-building-2', // now an alias of building-complex
   'lu-flip-horizontal-2', // now an alias of triangles-centerline-dashed-horizontal
   'lu-flip-vertical-2', // now an alias of triangles-centerline-dashed-vertical
+  'lu-link-2', // now an alias of link-horizontal
+  'lu-link-2-off', // now an alias of link-horizontal-off
   'lu-music-2', // now an alias of eighth-note
   'lu-music-3', // now an alias of half-note
   'lu-music-4', // now an alias of sixteenth-notes
+  'lu-navigation-2', // now an alias of navigation-vertical
+  'lu-navigation-2-off', // now an alias of navigation-vertical-off
   'lu-trash-2', // now an alias of trash
+  'lu-unlink-2', // now an alias of link-horizontal-broken
 ];
 
 const SVG_PRIMITIVES = new Set([

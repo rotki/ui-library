@@ -300,8 +300,8 @@ catalogs:
       specifier: 17.6.1
       version: 17.6.1
     lucide:
-      specifier: 1.76.0
-      version: 1.76.0
+      specifier: 1.87.0
+      version: 1.87.0
     msw:
       specifier: 3.0.7
       version: 3.0.7
@@ -571,7 +571,7 @@ importers:
         version: 21.0.4
       lucide:
         specifier: 'catalog:'
-        version: 1.76.0
+        version: 1.87.0
       msw:
         specifier: 'catalog:'
         version: 3.0.7(@types/node@24.19.2)(graphql@16.14.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.1(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -3520,8 +3520,8 @@ packages:
     resolution: {integrity: sha512-MhWWlVnuab1RG5/zMRRcVGXZLCXrZTgfwMikgzCegsPnG62yDQo5JnqKkrK4jO5iKqDAZGItAqN5CtKBCBWRUA==}
     engines: {node: '>=16.14'}
 
-  lucide@1.76.0:
-    resolution: {integrity: sha512-70XF2WJ156zj40BnibNXNnE9yq5Cf8tegPRgiryAXQHOZXBZV66jqqFluT+Td1weQNrhkURr/cQum2ReAJsydg==}
+  lucide@1.87.0:
+    resolution: {integrity: sha512-oHQ4FKk2WvLJIJBPEFCEFl1mDRbCU5PYIEoeoMjCfueq3oIyaDvF0F1uHCvn3AjIGrmydl2XQ5+KJBHyf6x40Q==}
 
   magic-string-ast@1.0.3:
     resolution: {integrity: sha512-CvkkH1i81zl7mmb94DsRiFeG9V2fR2JeuK8yDgS8oiZSFa++wWLEgZ5ufEOyLHbvSbD1gTRKv9NdX69Rnvr9JA==}
@@ -7651,7 +7651,7 @@ snapshots:
 
   lru-cache@8.0.5: {}
 
-  lucide@1.76.0: {}
+  lucide@1.87.0: {}
 
   magic-string-ast@1.0.3:
     dependencies:
