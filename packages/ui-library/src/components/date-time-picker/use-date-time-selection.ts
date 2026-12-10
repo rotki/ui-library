@@ -14,9 +14,8 @@ type DateTimeModelType = 'date' | 'epoch-ms' | 'epoch';
 
 type ModelValueType<T extends DateTimeModelType> =
   T extends 'date' ? Date | undefined :
-    T extends 'epoch-ms' ? number | undefined :
-      T extends 'epoch' ? number | undefined :
-        Date | number | undefined;
+    T extends 'epoch-ms' | 'epoch' ? number | undefined :
+      Date | number | undefined;
 
 interface DateTimeSelectionOptions<T extends DateTimeModelType, TClear> {
   modelValue: Ref<ModelValueType<T> | NoInfer<TClear>>;
