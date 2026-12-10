@@ -33,7 +33,8 @@ describe('components/time-picker/RuiTimePicker.vue', () => {
     expect(wrapper.find('[data-id=minute]').attributes('aria-label')).toBe('30 minutes');
     expect(wrapper.find('[data-id=second]').attributes('aria-label')).toBe('05 seconds');
     expect(wrapper.find('[data-id=millisecond]').attributes('aria-label')).toBe('007 milliseconds');
-    expect(wrapper.find('[data-id=hour]').attributes('aria-label')).toMatch(/^\d{2} hours$/);
+    // the clock face is 12-hour, so 14:00 shows as 02
+    expect(wrapper.find('[data-id=hour]').attributes('aria-label')).toBe('02 hours');
   });
 
   it('should take the digit selector names from the app translations', async () => {

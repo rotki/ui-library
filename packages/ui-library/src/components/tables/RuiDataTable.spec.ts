@@ -757,6 +757,10 @@ describe('components/tables/RuiDataTable.vue', () => {
 
       const emptyRow = wrapper.find('tbody tr[data-id="row-empty"]');
       expect(emptyRow.exists()).toBeTruthy();
+      expect(emptyRow.text()).toContain('No item found');
+
+      await wrapper.setProps({ empty: null });
+      expect(wrapper.find('tbody tr[data-id="row-empty"]').exists()).toBeFalsy();
     });
 
     it('should update filtered results when search changes', async () => {

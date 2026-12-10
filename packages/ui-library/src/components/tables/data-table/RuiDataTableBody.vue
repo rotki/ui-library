@@ -13,7 +13,7 @@ const { error, loading, noData } = defineProps<{
   filtered: (T | GroupHeader<T>)[];
   loading: boolean;
   noData: boolean;
-  empty?: { label?: string; description?: string };
+  empty?: { label?: string; description?: string } | null;
   error: string;
   errorTitle: string;
   retryText: string;
@@ -164,8 +164,8 @@ function getEntryKey(row: T | GroupHeader<T>): string {
     </template>
     <RuiDataTableLoadingRow v-if="loading && noData" />
     <RuiDataTableEmptyRow
-      v-if="noData && !loading && !showError"
-      :empty="empty"
+      v-if="noData && empty !== null && !loading && !showError"
+      :empty="empty ?? undefined"
     >
       <template
         v-if="$slots['no-data']"

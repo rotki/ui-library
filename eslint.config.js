@@ -49,8 +49,26 @@ const templateSyntax = ['DebuggerStatement', 'LabeledStatement', 'WithStatement'
   message: testIdMessage,
 }];
 
-/** The attributes a person reads or hears. */
-const textAttributes = ['title', 'aria-label', 'aria-placeholder', 'aria-roledescription', 'aria-valuetext', 'placeholder', 'alt', 'label'];
+/** The attributes and component props a person reads or hears. */
+const textAttributes = [
+  'title',
+  'aria-label',
+  'aria-placeholder',
+  'aria-roledescription',
+  'aria-valuetext',
+  'placeholder',
+  'alt',
+  'label',
+  'text',
+  'hint',
+  'description',
+  'tooltip',
+  'no-data-text',
+  'empty-text',
+];
+
+/** A text attribute's binding, and the spots inside it whose value is the text: a branch, a fallback or a part. */
+const textBinding = `VAttribute[directive=true][key.argument.name=/^(${textAttributes.join('|')})$/] :matches(VExpressionContainer, ConditionalExpression, LogicalExpression, BinaryExpression[operator='+'])`;
 
 /** Syntax the package source must not use, shared by its `.ts` and `.vue` rules. */
 const packageSyntax = ['TSEnumDeclaration[const=true]', 'TSExportAssignment', {
@@ -111,7 +129,7 @@ export default rotki({
       },
     }],
     'vue/no-restricted-syntax': ['error', ...templateSyntax, {
-      selector: `VAttribute[directive=true][key.argument.name=/^(${textAttributes.join('|')})$/] :matches(TemplateElement[value.raw=/[A-Za-z]{2,}/], Literal[value=/^(?!rui\\.)[^]*[A-Za-z]{2,}/])`,
+      selector: `${textBinding} > Literal[value=/[A-Za-z]{2,}/], ${textBinding} > TemplateLiteral > TemplateElement[value.raw=/[A-Za-z]{2,}/]`,
       message: 'Text a person reads or hears goes through t() with a rui.* key in src/i18n/messages.ts, not a literal in the binding.',
     }],
   },

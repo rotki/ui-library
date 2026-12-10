@@ -81,13 +81,13 @@ export interface Props<T, K extends keyof T> {
    */
   rangesThreshold?: number;
   /**
-   * The text shown when there are no rows (else the `rui.data_table.empty` text), e.g.
-   * `:empty="\{ icon: 'transactions-line', label: 'No transactions found' \}"`
+   * The text shown when there are no rows (else the `rui.data_table.empty` text; `null` shows no row),
+   * e.g. `:empty="\{ icon: 'transactions-line', label: 'No transactions found' \}"`
    */
   empty?: {
     label?: string;
     description?: string;
-  };
+  } | null;
   /**
    * Why the last read failed. Shown above any rows kept from an earlier read,
    * or in place of the empty state; `loading` still takes precedence.
