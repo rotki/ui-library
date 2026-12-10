@@ -186,6 +186,10 @@ Each of these cost real time once, and no tool catches them.
 - `pnpm run test:visual:update <file>` does not filter: the script passes `--update-snapshots` first, so the
   file becomes its value. Call `visual-docker.sh` directly with `--update-snapshots=missing` or the file
   last.
+- Under rootless Docker the host user is uid 0 in the container, so `visual-docker.sh` runs as `0:0` there;
+  running as the host uid fails with `ERR_PNPM_PNPM_DIR_NOT_WRITABLE`. The script detects rootless mode from
+  `docker info`; if it misdetects, files in the repo or `~/.cache/rotki-ui-library-visual/` end up owned
+  by another uid.
 
 ### Shell
 

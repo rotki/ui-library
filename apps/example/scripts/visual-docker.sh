@@ -42,12 +42,16 @@ fi
 # `/tmp`, writable by the non-root `--user` below; the runtime is cached in
 # `$CACHE_DIR/pnpm-home` between runs.
 #
-# `--user $UID:$GID` keeps any files written into the bind-mounted repo
-# (dist/, test-results/, playwright-report/, baselines, etc.) owned by the
-# host user so subsequent local commands like `pnpm build` or
-# `pnpm test:e2e` can rewrite them without sudo. We still need a writable
-# $HOME for corepack/pnpm caches, so we point HOME at /tmp inside the
-# container (the user-namespaced uid won't have /root or /home/pwuser).
+# `--user` keeps any files written into the bind-mounted repo (dist/,
+# test-results/, playwright-report/, baselines, etc.) owned by the host user
+# so subsequent local commands like `pnpm build` or `pnpm test:e2e` can
+# rewrite them without sudo. With rootful Docker that is `$UID:$GID`. With
+# rootless Docker the host user is uid 0 inside the container's user
+# namespace, so `0:0` is the host user there; `$UID:$GID` would map to an
+# unmapped subuid that cannot write the bind-mounted cache directories. We
+# still need a writable $HOME for corepack/pnpm caches, so we point HOME at
+# /tmp inside the container (the user-namespaced uid won't have /root or
+# /home/pwuser).
 #
 # The `node_modules/` shadows and pnpm's store are host directories created
 # here rather than anonymous volumes, because docker creates those root-owned
@@ -63,10 +67,17 @@ mkdir -p \
   "$CACHE_DIR/pnpm-store" \
   "$CACHE_DIR/pnpm-home"
 
+security_options="$(docker info --format '{{.SecurityOptions}}' 2>/dev/null || true)"
+if [[ "$security_options" == *name=rootless* ]]; then
+  CONTAINER_USER="0:0"
+else
+  CONTAINER_USER="$(id -u):$(id -g)"
+fi
+
 exec docker run --rm \
   --ipc=host \
   --network=host \
-  --user "$(id -u):$(id -g)" \
+  --user "$CONTAINER_USER" \
   -v "$REPO_ROOT:/work" \
   -v "$CACHE_DIR/node_modules:/work/node_modules" \
   -v "$CACHE_DIR/example-node_modules:/work/apps/example/node_modules" \
