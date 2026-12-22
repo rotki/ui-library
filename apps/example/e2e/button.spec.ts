@@ -45,6 +45,63 @@ test.describe('buttons', () => {
     await page.keyboard.press('Escape');
   });
 
+  test('the pressed option of an outlined or text group has a 3:1 fill and a 4.5:1 label (WCAG 1.4.11)', async ({ page }) => {
+    /**
+     * The pressed option's fill against an unpressed one's (transparent, so the page shows through),
+     * and its label against that fill. Info has the least margin in dark, and its group is joined:
+     * the example spaces out only the first three colors.
+     */
+    async function contrasts(variant: string): Promise<{ fill: number; label: number }> {
+      const group = page.locator(`[data-id=toggle-group][data-group-variant="${variant}"][data-group-color=info]`).first();
+      if (await group.locator('button[data-active]').count() === 0)
+        await group.locator('button').nth(1).click();
+      await expect(group.locator('button[data-active]')).toHaveCount(1);
+      await page.mouse.move(0, 0);
+      return group.evaluate((element) => {
+        type Rgba = [number, number, number, number];
+        const parse = (value: string): Rgba => {
+          const [r = 0, g = 0, b = 0, a = 1] = (value.match(/[\d.]+/g) ?? []).map(Number);
+          return [r, g, b, a];
+        };
+        const over = ([r, g, b, a]: Rgba, below: Rgba): Rgba => [r * a + below[0] * (1 - a), g * a + below[1] * (1 - a), b * a + below[2] * (1 - a), 1];
+        const luminance = (color: Rgba): number => {
+          const [r, g, b] = color.map(channel => channel / 255).map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+          return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+        };
+        const ratio = (one: Rgba, two: Rgba): number => {
+          const [high, low] = [luminance(one), luminance(two)].sort((x, y) => y - x);
+          return (high! + 0.05) / (low! + 0.05);
+        };
+        let page: Rgba = [255, 255, 255, 1];
+        for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
+          const background = parse(getComputedStyle(ancestor).backgroundColor);
+          if (background[3] > 0) {
+            page = background;
+            break;
+          }
+        }
+        const pressed = element.querySelector('button[data-active]')!;
+        const other = element.querySelector('button:not([data-active])')!;
+        const fill = over(parse(getComputedStyle(pressed).backgroundColor), page);
+        const unpressed = over(parse(getComputedStyle(other).backgroundColor), page);
+        return { fill: ratio(fill, unpressed), label: ratio(over(parse(getComputedStyle(pressed).color), fill), fill) };
+      });
+    }
+
+    await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
+    for (const theme of ['light', 'dark'] as const) {
+      if (theme === 'dark') {
+        await page.locator('header button').nth(1).click();
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      }
+      for (const variant of ['outlined', 'text']) {
+        const { fill, label } = await contrasts(variant);
+        expect(fill, `${variant} fill in ${theme}`).toBeGreaterThanOrEqual(3);
+        expect(label, `${variant} label in ${theme}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
   test('list-variant button label shares the icon line-box (issue #515)', async ({ page }) => {
     const button = page.locator('[data-id=list-button][data-button-size="md"][data-label="Settings"]');
     const label = button.locator('[data-id="btn-label"]');

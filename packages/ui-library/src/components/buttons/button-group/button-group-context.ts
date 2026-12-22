@@ -11,7 +11,8 @@ export interface ButtonGroupContext<TValue> {
   size: () => ButtonSize | undefined;
   disabled: () => boolean;
   color: (active: boolean) => ContextColorsType | undefined;
-  itemClass: () => string;
+  /** The classes for a button that renders in `color`, which a pressed option's fill follows. */
+  itemClass: (color: ContextColorsType | undefined) => string;
   isActive: (value: TValue) => boolean;
   toggle: (value: TValue) => void;
 }

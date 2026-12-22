@@ -59,6 +59,19 @@ export const buttonGroupStyles = tv({
       info: {},
       success: {},
     },
+    /*
+     * The color the button renders in (the group's `activeColor` or `color` when pressed, else its
+     * own), so a pressed option's fill matches its label. Set per button through `itemClass`.
+     */
+    activeColor: {
+      grey: {},
+      primary: {},
+      secondary: {},
+      error: {},
+      warning: {},
+      info: {},
+      success: {},
+    },
   },
   compoundVariants: [
     /*
@@ -91,6 +104,20 @@ export const buttonGroupStyles = tv({
     { color: 'warning', variant: 'outlined', class: { root: 'outline-rui-warning/50' } },
     { color: 'info', variant: 'outlined', class: { root: 'outline-rui-info/50' } },
     { color: 'success', variant: 'outlined', class: { root: 'outline-rui-success/50' } },
+
+    /*
+     * The pressed option takes the solid fill (3:1 to the page) instead of the button's ~1.1:1 active
+     * tint, so a toggle shows which option is on. `dark:` repeats each class to outrank the button's
+     * own `dark:` tint; a grey group inverts to a strong neutral.
+     */
+    { variant: ['outlined', 'text'], class: { button: 'data-[active]:not-disabled:hover:state-layer-pressed' } },
+    { variant: ['outlined', 'text'], activeColor: 'grey', class: { button: 'data-[active]:bg-rui-neutral-700 data-[active]:text-rui-dark-text dark:data-[active]:bg-rui-neutral-300 dark:data-[active]:text-rui-light-text' } },
+    { variant: ['outlined', 'text'], activeColor: 'primary', class: { button: 'data-[active]:bg-rui-primary-fill data-[active]:text-rui-primary-foreground dark:data-[active]:bg-rui-primary-fill dark:data-[active]:text-rui-primary-foreground' } },
+    { variant: ['outlined', 'text'], activeColor: 'secondary', class: { button: 'data-[active]:bg-rui-secondary-fill data-[active]:text-rui-secondary-foreground dark:data-[active]:bg-rui-secondary-fill dark:data-[active]:text-rui-secondary-foreground' } },
+    { variant: ['outlined', 'text'], activeColor: 'error', class: { button: 'data-[active]:bg-rui-error-fill data-[active]:text-rui-error-foreground dark:data-[active]:bg-rui-error-fill dark:data-[active]:text-rui-error-foreground' } },
+    { variant: ['outlined', 'text'], activeColor: 'warning', class: { button: 'data-[active]:bg-rui-warning-fill data-[active]:text-rui-warning-foreground dark:data-[active]:bg-rui-warning-fill dark:data-[active]:text-rui-warning-foreground' } },
+    { variant: ['outlined', 'text'], activeColor: 'info', class: { button: 'data-[active]:bg-rui-info-fill data-[active]:text-rui-info-foreground dark:data-[active]:bg-rui-info-fill dark:data-[active]:text-rui-info-foreground' } },
+    { variant: ['outlined', 'text'], activeColor: 'success', class: { button: 'data-[active]:bg-rui-success-fill data-[active]:text-rui-success-foreground dark:data-[active]:bg-rui-success-fill dark:data-[active]:text-rui-success-foreground' } },
   ],
   defaultVariants: {
     vertical: false,

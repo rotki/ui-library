@@ -105,7 +105,7 @@ function onClick(): void {
 <template>
   <component
     :is="tag"
-    :class="ui.root({ class: cn([group?.itemClass(), $attrs.class]) })"
+    :class="ui.root({ class: cn([group?.itemClass(get(resolvedColor)), $attrs.class]) })"
     :disabled="resolvedDisabled || loading"
     :type="tag === 'button' ? type : undefined"
     :data-variant="resolvedVariant"

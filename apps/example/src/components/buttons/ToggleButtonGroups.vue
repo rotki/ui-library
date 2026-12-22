@@ -41,6 +41,9 @@ onBeforeMount(() => {
       <RuiButtonGroup
         v-bind="objectOmit(buttonGroup, ['modelValue', 'count', 'rounded'])"
         v-model="buttonGroup.modelValue"
+        data-id="toggle-group"
+        :data-group-variant="buttonGroup.variant ?? 'default'"
+        :data-group-color="buttonGroup.color"
       >
         <RuiButton :model-value="0">
           <RuiIcon name="lu-text-align-start" />

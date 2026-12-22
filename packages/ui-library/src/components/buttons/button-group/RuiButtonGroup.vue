@@ -116,7 +116,7 @@ provide(ButtonGroupKey, {
   size: () => size,
   disabled: () => disabled,
   color: buttonColor,
-  itemClass: () => get(ui).button(),
+  itemClass: (buttonColor: ContextColorsType | undefined) => get(ui).button({ activeColor: buttonColor ?? 'grey' }),
   isActive: (value: unknown) => isActive(value, get(modelValue)),
   toggle: onClick,
 } satisfies ButtonGroupContext<unknown>);

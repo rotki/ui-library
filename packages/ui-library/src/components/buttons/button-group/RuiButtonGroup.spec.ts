@@ -258,6 +258,54 @@ describe('components/buttons/button-group/RuiButtonGroup.vue', () => {
     expect(button2.attributes('disabled')).toBeDefined();
   });
 
+  describe('pressed option of an outlined or text group', () => {
+    it.each(['outlined', 'text'] as const)('should fill the pressed %s option with the group color', (variant) => {
+      wrapper = createWrapper({ props: { color: 'secondary', modelValue: 1, variant } });
+
+      for (const button of wrapper.findAll('button')) {
+        expect(button.classes()).toContain('data-[active]:bg-rui-secondary-fill');
+        expect(button.classes()).toContain('data-[active]:text-rui-secondary-foreground');
+        expect(button.classes()).toContain('dark:data-[active]:bg-rui-secondary-fill');
+      }
+    });
+
+    it('should fill with the active color when one is set', () => {
+      wrapper = createWrapper({ props: { activeColor: 'success', color: 'primary', modelValue: 1, variant: 'outlined' } });
+
+      const classes = wrapper.findAll('button')[1]!.classes();
+      expect(classes).toContain('data-[active]:bg-rui-success-fill');
+      expect(classes).not.toContain('data-[active]:bg-rui-primary-fill');
+    });
+
+    it('should fill with a button\'s own color in a group without one', () => {
+      wrapper = createWrapper({
+        props: { modelValue: 1, variant: 'outlined' },
+        slots: {
+          default: () => [0, 1].map(value => h(RuiButton, { color: 'primary', modelValue: value }, () => `Button ${value}`)),
+        },
+      });
+
+      const pressed = wrapper.findAll('button')[1]!;
+      expect(pressed.attributes('data-active')).toBe('true');
+      expect(pressed.classes()).toContain('data-[active]:bg-rui-primary-fill');
+      expect(pressed.classes()).not.toContain('data-[active]:bg-rui-neutral-700');
+    });
+
+    it('should invert a grey group\'s option to a strong neutral', () => {
+      wrapper = createWrapper({ props: { modelValue: 1, variant: 'outlined' } });
+
+      const classes = wrapper.find('button').classes();
+      expect(classes).toContain('data-[active]:bg-rui-neutral-700');
+      expect(classes).toContain('dark:data-[active]:bg-rui-neutral-300');
+    });
+
+    it('should leave a filled group\'s pressed option to the button', () => {
+      wrapper = createWrapper({ props: { color: 'primary', modelValue: 1 } });
+
+      expectNotToHaveClass(wrapper.find('button').element, /^data-\[active\]:bg-/);
+    });
+  });
+
   it('should draw the segmented variant as a neutral track of text buttons', () => {
     wrapper = createWrapper({
       props: {
