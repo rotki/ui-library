@@ -5,6 +5,7 @@ import {
   RuiDataTable,
   RuiDialog,
   RuiIcon,
+  RuiTablePagination,
   type TablePaginationData,
 } from '@rotki/ui-library/components';
 import { ref } from 'vue';
@@ -54,6 +55,12 @@ const paginationLargeTotal = ref<TablePaginationData>({
   limit: 10,
   page: 1,
   total: 100_000,
+});
+
+const paginationStandalone = ref<TablePaginationData>({
+  limit: 10,
+  page: 1,
+  total: 48,
 });
 
 const paginationLargeTotalDropdown = ref<TablePaginationData>({
@@ -241,6 +248,20 @@ const paginationLargeTotalDropdown = ref<TablePaginationData>({
           row-attr="id"
           outlined
           data-id="table"
+        />
+      </div>
+
+      <div
+        class="flex flex-col between:mt-3"
+        data-id="table-pagination-standalone"
+      >
+        <h4>Standalone Pager with a Custom Per-Page Label</h4>
+        <p class="text-sm text-rui-text-secondary">
+          A pager under a card grid names what it pages with <code>per-page-label</code>
+        </p>
+        <RuiTablePagination
+          v-model="paginationStandalone"
+          per-page-label="Items per page:"
         />
       </div>
 

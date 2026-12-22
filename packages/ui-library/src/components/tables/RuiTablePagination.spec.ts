@@ -37,6 +37,19 @@ describe('components/tables/RuiTablePagination.vue', () => {
     expect(wrapper.find('[data-id="table-pagination-limit-section"]').text()).toContain('Rows per page:');
   });
 
+  it('labels the page-size select with the per-page label', () => {
+    wrapper = createWrapper(
+      { page: 1, total: 50, limit: 10 },
+      { props: { modelValue: { page: 1, total: 50, limit: 10 }, perPageLabel: 'Items per page:' } },
+    );
+
+    const section = wrapper.find('[data-id="table-pagination-limit-section"]');
+    const label = section.find('label');
+    expect(label.text()).toBe('Items per page:');
+    expect(section.text()).not.toContain('Rows per page:');
+    expect(section.find(`#${label.attributes('for')}`).exists()).toBe(true);
+  });
+
   it('renders the pagination ranges section', () => {
     wrapper = createWrapper({ page: 1, total: 50, limit: 10 });
 
@@ -231,5 +244,23 @@ describe('components/tables/RuiTablePagination.vue', () => {
     expect(wrapper.find('[data-id="table-pagination-next"]').attributes('aria-label')).toBe('Nächste Seite');
     // a key the app leaves out keeps its English default
     expect(wrapper.find('[data-id="table-pagination-prev"]').attributes('aria-label')).toBe('Previous page');
+  });
+
+  it('lets the per-page label win over the app translation', () => {
+    const translator: RuiI18nProvider = {
+      t: (key: string): string => (key === 'rui.table_pagination.rows_per_page' ? 'Zeilen pro Seite:' : key),
+      te: (key: string): boolean => key === 'rui.table_pagination.rows_per_page',
+    };
+
+    wrapper = createWrapper(
+      { page: 1, total: 50, limit: 10 },
+      {
+        global: { provide: { [RUI_I18N_INJECTION_KEY]: translator } },
+        props: { modelValue: { page: 1, total: 50, limit: 10 }, perPageLabel: 'Elemente pro Seite:' },
+      },
+    );
+
+    const label = wrapper.find('[data-id="table-pagination-limit-section"] label');
+    expect(label.text()).toBe('Elemente pro Seite:');
   });
 });

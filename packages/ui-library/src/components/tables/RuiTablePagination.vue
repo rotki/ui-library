@@ -22,6 +22,12 @@ export interface Props {
    */
   mobile?: boolean;
   /**
+   * Label beside the page-size select. Defaults to the
+   * `rui.table_pagination.rows_per_page` translation ("Rows per page:"); set it
+   * when the pager controls something other than rows, such as a card grid.
+   */
+  perPageLabel?: string;
+  /**
    * Maximum number of pages before the jump-to-page dropdown is replaced
    * with a numeric input. Set to `1` to use the input whenever there is more
    * than one page, or `0` to always use the dropdown. Defaults to `500`, since
@@ -38,6 +44,7 @@ const {
   disablePerPage = false,
   rangesThreshold = 500,
   mobile = false,
+  perPageLabel,
 } = defineProps<Props & /* @vue-ignore */ Omit<HTMLAttributes, keyof Props>>();
 
 const ui = computed<ReturnType<typeof paginationStyles>>(() => paginationStyles({ dense, mobile }));
@@ -45,6 +52,8 @@ const ui = computed<ReturnType<typeof paginationStyles>>(() => paginationStyles(
 const { t } = useRuiI18n();
 
 const tableDefaults = useTable();
+
+const resolvedPerPageLabel = computed<string>(() => perPageLabel ?? t('rui.table_pagination.rows_per_page'));
 
 const {
   limits,
@@ -111,7 +120,7 @@ const rangesId = useId();
         :for="limitId"
         :class="ui.sectionLabel()"
       >
-        {{ t('rui.table_pagination.rows_per_page') }}
+        {{ resolvedPerPageLabel }}
       </label>
       <RuiMenuSelect
         :id="limitId"

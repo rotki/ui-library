@@ -302,6 +302,15 @@ test.describe('data tables - pagination', () => {
     await expect(rangeDisplay).toContainText('6–10');
   });
 
+  test('should label the page-size select with a custom per-page label', async ({ page }) => {
+    const defaultLimit = page.locator('[data-id=table-pagination-basic] [data-id=table-pagination-limit-section]');
+    await expect(defaultLimit.locator('label')).toHaveText('Rows per page:');
+
+    const customLimit = page.locator('[data-id=table-pagination-standalone] [data-id=table-pagination-limit-section]');
+    await expect(customLimit.locator('label')).toHaveText('Items per page:');
+    await expect(customLimit.getByLabel('Items per page:')).toBeVisible();
+  });
+
   test('should render a single pagination bar per table', async ({ page }) => {
     const table = page.locator('[data-id=table-pagination-basic] [data-id=table]');
     await expect(table).toBeVisible();
